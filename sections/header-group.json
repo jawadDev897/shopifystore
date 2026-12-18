@@ -45,6 +45,7 @@
     },
     "header_section": {
       "type": "header",
+      "disabled": true,
       "blocks": {
         "header-logo": {
           "type": "_header-logo",
@@ -126,10 +127,35 @@
         "collection_inverse_logo": false,
         "text_color_transparent_collection": ""
       }
+    },
+    "furniro_header": {
+      "type": "furniro-header",
+      "settings": {
+        "logo_width": 50,
+        "show_shop_name": true,
+        "menu": "main-menu",
+        "show_account": true,
+        "show_search": true,
+        "show_wishlist": true,
+        "wishlist_link": "",
+        "wishlist_label": "Wishlist",
+        "show_cart_count": true,
+        "background_color": "#FFFFFF",
+        "text_color": "#000000",
+        "accent_color": "#B88E2F",
+        "logo_font": "montserrat_n7",
+        "menu_font": "poppins_n5",
+        "menu_font_size": 16,
+        "sticky": false,
+        "container_width": "centered",
+        "padding_top": 28,
+        "padding_bottom": 28
+      }
     }
   },
   "order": [
     "header_announcements_9jGBFp",
-    "header_section"
+    "header_section",
+    "furniro_header"
   ]
 }

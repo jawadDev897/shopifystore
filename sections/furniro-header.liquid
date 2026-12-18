@@ -1,0 +1,573 @@
+{% comment %}
+  Section contract.
+  Furniro header: logo, main menu, and account / search / wishlist / cart icons.
+  It lives in the header group (schema "enabled_on"), so it shows on every page.
+  Below 990px the menu moves into a <details> drawer that works without JavaScript.
+  @example
+  Theme editor -> Header group -> Add section -> Furniro header
+{% endcomment %}
+
+{%- liquid
+  assign logo_font = section.settings.logo_font
+  assign menu_font = section.settings.menu_font
+  assign menu = section.settings.menu
+  assign logo_width_2x = section.settings.logo_width | times: 2
+
+  assign show_account = false
+  if section.settings.show_account and shop.customer_accounts_enabled
+    assign show_account = true
+  endif
+
+  assign show_wishlist = false
+  if section.settings.show_wishlist and section.settings.wishlist_link != blank
+    assign show_wishlist = true
+  endif
+
+  assign cart_count_label = cart.item_count
+  if cart.item_count > 99
+    assign cart_count_label = '99+'
+  endif
+
+  assign header_class = 'furniro-header'
+  if section.settings.sticky
+    assign header_class = header_class | append: ' furniro-header--sticky'
+  endif
+  if section.settings.container_width == 'centered'
+    assign header_class = header_class | append: ' furniro-header--contained'
+  endif
+-%}
+
+{% style %}
+  {{ logo_font | font_face: font_display: 'swap' }}
+  {{ menu_font | font_face: font_display: 'swap' }}
+
+  #shopify-section-{{ section.id }} .furniro-header {
+    --furniro-bg: {{ section.settings.background_color }};
+    --furniro-text: {{ section.settings.text_color }};
+    --furniro-accent: {{ section.settings.accent_color }};
+    --furniro-logo-width: {{ section.settings.logo_width }}px;
+    --furniro-padding-start: {{ section.settings.padding_top }}px;
+    --furniro-padding-end: {{ section.settings.padding_bottom }}px;
+    --furniro-logo-font-family: {{ logo_font.family }}, {{ logo_font.fallback_families }};
+    --furniro-logo-font-weight: {{ logo_font.weight }};
+    --furniro-logo-font-style: {{ logo_font.style }};
+    --furniro-menu-font-family: {{ menu_font.family }}, {{ menu_font.fallback_families }};
+    --furniro-menu-font-weight: {{ menu_font.weight }};
+    --furniro-menu-font-style: {{ menu_font.style }};
+    --furniro-menu-font-size: {{ section.settings.menu_font_size }}px;
+  }
+{% endstyle %}
+
+<header class="{{ header_class }}">
+  <div class="furniro-header__inner">
+    {%- comment -%} Mobile menu: <details> opens and closes without JavaScript {%- endcomment -%}
+    <details class="furniro-header__drawer">
+      <summary class="furniro-header__icon furniro-header__menu-toggle">
+        <span class="furniro-header__menu-open">{{ 'icon-menu.svg' | inline_asset_content }}</span>
+        <span class="furniro-header__menu-close">{{ 'icon-close.svg' | inline_asset_content }}</span>
+        <span class="visually-hidden">{{ 'accessibility.menu' | t }}</span>
+      </summary>
+
+      <div class="furniro-header__drawer-panel">
+        {%- if menu.links.size > 0 -%}
+          <nav aria-label="{{ 'accessibility.header_navigation_label' | t }}">
+            <ul class="furniro-header__drawer-list" role="list">
+              {%- for link in menu.links -%}
+                <li>
+                  <a
+                    href="{{ link.url }}"
+                    class="furniro-header__link"
+                    {% if link.current %}
+                      aria-current="page"
+                    {% endif %}
+                  >
+                    {{- link.title | escape -}}
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </nav>
+        {%- endif -%}
+
+        {%- if show_account or show_wishlist -%}
+          <ul class="furniro-header__drawer-list furniro-header__drawer-list--secondary" role="list">
+            {%- if show_account -%}
+              <li>
+                <a href="{{ routes.account_url }}" class="furniro-header__link furniro-header__drawer-icon-link">
+                  {{- 'icon-account.svg' | inline_asset_content -}}
+                  <span>{{ 'accessibility.account' | t }}</span>
+                </a>
+              </li>
+            {%- endif -%}
+            {%- if show_wishlist -%}
+              <li>
+                <a href="{{ section.settings.wishlist_link }}" class="furniro-header__link furniro-header__drawer-icon-link">
+                  {{- 'icon-heart.svg' | inline_asset_content -}}
+                  <span>{{ section.settings.wishlist_label | escape }}</span>
+                </a>
+              </li>
+            {%- endif -%}
+          </ul>
+        {%- endif -%}
+      </div>
+    </details>
+
+    {%- comment -%} Logo: image + store name, links to home {%- endcomment -%}
+    <a href="{{ routes.root_url }}" class="furniro-header__logo">
+      {%- if section.settings.logo != blank -%}
+        {%- liquid
+          assign logo_alt = shop.name
+          if section.settings.show_shop_name
+            assign logo_alt = ''
+          endif
+        -%}
+        {{
+          section.settings.logo
+          | image_url: width: logo_width_2x
+          | image_tag:
+            width: section.settings.logo_width,
+            alt: logo_alt,
+            loading: 'eager',
+            class: 'furniro-header__logo-image'
+        }}
+      {%- endif -%}
+      {%- if section.settings.show_shop_name or section.settings.logo == blank -%}
+        <span class="furniro-header__shop-name">{{ shop.name | escape }}</span>
+      {%- endif -%}
+    </a>
+
+    {%- comment -%} Desktop menu: links come from Online Store -> Navigation {%- endcomment -%}
+    {%- if menu.links.size > 0 -%}
+      <nav class="furniro-header__nav" aria-label="{{ 'accessibility.header_navigation_label' | t }}">
+        <ul class="furniro-header__nav-list" role="list">
+          {%- for link in menu.links -%}
+            <li>
+              <a
+                href="{{ link.url }}"
+                class="furniro-header__link"
+                {% if link.current %}
+                  aria-current="page"
+                {% endif %}
+              >
+                {{- link.title | escape -}}
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+
+    {%- comment -%} Icons: account and wishlist move into the drawer on mobile {%- endcomment -%}
+    <div class="furniro-header__icons">
+      {%- if show_account -%}
+        <a href="{{ routes.account_url }}" class="furniro-header__icon furniro-header__icon--desktop">
+          {{- 'icon-account.svg' | inline_asset_content -}}
+          <span class="visually-hidden">{{ 'accessibility.account' | t }}</span>
+        </a>
+      {%- endif -%}
+
+      {%- if section.settings.show_search -%}
+        <a href="{{ routes.search_url }}" class="furniro-header__icon">
+          {{- 'icon-search.svg' | inline_asset_content -}}
+          <span class="visually-hidden">{{ 'content.search' | t }}</span>
+        </a>
+      {%- endif -%}
+
+      {%- if show_wishlist -%}
+        <a href="{{ section.settings.wishlist_link }}" class="furniro-header__icon furniro-header__icon--desktop">
+          {{- 'icon-heart.svg' | inline_asset_content -}}
+          <span class="visually-hidden">{{ section.settings.wishlist_label | escape }}</span>
+        </a>
+      {%- endif -%}
+
+      <a href="{{ routes.cart_url }}" class="furniro-header__icon furniro-header__cart">
+        {{- 'icon-cart.svg' | inline_asset_content -}}
+        <span class="visually-hidden">{{ 'accessibility.cart' | t }}</span>
+        {%- if section.settings.show_cart_count and cart.item_count > 0 -%}
+          <span class="furniro-header__cart-count" aria-hidden="true">{{ cart_count_label }}</span>
+          <span class="visually-hidden">{{ 'accessibility.cart_count' | t }}: {{ cart.item_count }}</span>
+        {%- endif -%}
+      </a>
+    </div>
+  </div>
+</header>
+
+{% stylesheet %}
+  /* Sticky: same pattern as Horizon's header. #header-group stops being the
+     sticky boundary, so the section can stick to the whole page. */
+  #header-group:has(.furniro-header--sticky) {
+    display: contents;
+  }
+
+  .furniro-header-section:has(> .furniro-header--sticky) {
+    position: sticky;
+    top: 0;
+    z-index: var(--layer-menu-drawer);
+  }
+
+  .furniro-header {
+    position: relative;
+    background: var(--furniro-bg);
+    color: var(--furniro-text);
+  }
+
+  /* Mobile: [menu] [logo .......] [icons] */
+  .furniro-header__inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    margin-inline: auto;
+    padding-block: var(--furniro-padding-start) var(--furniro-padding-end);
+    padding-inline: 16px;
+  }
+
+  .furniro-header--contained .furniro-header__inner {
+    max-width: 1440px;
+  }
+
+  /* Logo */
+  .furniro-header__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .furniro-header__logo-image {
+    display: block;
+    width: var(--furniro-logo-width);
+    max-width: 100%;
+    height: auto;
+  }
+
+  .furniro-header__shop-name {
+    font-family: var(--furniro-logo-font-family);
+    font-weight: var(--furniro-logo-font-weight);
+    font-style: var(--furniro-logo-font-style);
+    font-size: 24px;
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+
+  /* Links (desktop menu and drawer) */
+  .furniro-header__link {
+    font-family: var(--furniro-menu-font-family);
+    font-weight: var(--furniro-menu-font-weight);
+    font-style: var(--furniro-menu-font-style);
+    font-size: var(--furniro-menu-font-size);
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--animation-speed, 0.2s) var(--animation-easing, ease);
+  }
+
+  .furniro-header__link:hover,
+  .furniro-header__link[aria-current='page'] {
+    color: var(--furniro-accent);
+  }
+
+  .furniro-header__nav {
+    display: none;
+  }
+
+  .furniro-header__nav-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px clamp(24px, 5vw, 75px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Icons */
+  .furniro-header__icons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .furniro-header__icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    color: inherit;
+    transition: color var(--animation-speed, 0.2s) var(--animation-easing, ease);
+  }
+
+  .furniro-header__icon:hover {
+    color: var(--furniro-accent);
+  }
+
+  .furniro-header__icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .furniro-header__icon--desktop {
+    display: none;
+  }
+
+  .furniro-header__cart-count {
+    position: absolute;
+    inset-block-start: -6px;
+    inset-inline-end: -8px;
+    display: grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding-inline: 4px;
+    border-radius: 9px;
+    background: var(--furniro-accent);
+    color: #fff;
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  /* Mobile drawer */
+  .furniro-header__menu-toggle {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .furniro-header__menu-toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .furniro-header__menu-open,
+  .furniro-header__menu-close {
+    display: inline-flex;
+    width: 22px;
+    height: 22px;
+  }
+
+  .furniro-header__menu-open svg,
+  .furniro-header__menu-close svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .furniro-header__menu-close,
+  .furniro-header__drawer[open] .furniro-header__menu-open {
+    display: none;
+  }
+
+  .furniro-header__drawer[open] .furniro-header__menu-close {
+    display: inline-flex;
+  }
+
+  .furniro-header__drawer-panel {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    z-index: var(--layer-menu-drawer);
+    display: grid;
+    gap: 24px;
+    padding: 24px 16px;
+    background: var(--furniro-bg);
+    border-block-start: 1px solid rgb(0 0 0 / 0.08);
+    box-shadow: 0 12px 24px rgb(0 0 0 / 0.08);
+  }
+
+  .furniro-header__drawer-list {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .furniro-header__drawer-list--secondary {
+    padding-block-start: 24px;
+    border-block-start: 1px solid rgb(0 0 0 / 0.08);
+  }
+
+  .furniro-header__drawer-icon-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .furniro-header__drawer-icon-link svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* Keyboard focus stays visible */
+  .furniro-header a:focus-visible,
+  .furniro-header summary:focus-visible {
+    outline: 2px solid var(--furniro-accent);
+    outline-offset: 4px;
+  }
+
+  /* Desktop (990px+): [logo] [menu centered] [icons] */
+  @media screen and (min-width: 990px) {
+    .furniro-header__inner {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 32px;
+      padding-inline: 54px;
+    }
+
+    .furniro-header__drawer {
+      display: none;
+    }
+
+    .furniro-header__nav {
+      display: block;
+    }
+
+    .furniro-header__shop-name {
+      font-size: 34px;
+    }
+
+    .furniro-header__icons {
+      gap: clamp(20px, 3vw, 45px);
+    }
+
+    .furniro-header__icon--desktop {
+      display: inline-flex;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .furniro-header__link,
+    .furniro-header__icon {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Furniro header",
+  "class": "furniro-header-section",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    { "type": "header", "content": "Logo" },
+    { "type": "image_picker", "id": "logo", "label": "Logo image" },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Logo width",
+      "min": 20,
+      "max": 200,
+      "step": 5,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "checkbox",
+      "id": "show_shop_name",
+      "label": "Show store name",
+      "info": "Store name comes from Settings > General",
+      "default": true
+    },
+
+    { "type": "header", "content": "Menu" },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "info": "Edit links in Online Store > Navigation",
+      "default": "main-menu"
+    },
+
+    { "type": "header", "content": "Icons" },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "Show account icon",
+      "info": "Shows only when customer accounts are turned on",
+      "default": true
+    },
+    { "type": "checkbox", "id": "show_search", "label": "Show search icon", "default": true },
+    { "type": "checkbox", "id": "show_wishlist", "label": "Show wishlist icon", "default": true },
+    {
+      "type": "url",
+      "id": "wishlist_link",
+      "label": "Wishlist link",
+      "info": "The icon shows only when a link is set",
+      "visible_if": "{{ section.settings.show_wishlist }}"
+    },
+    {
+      "type": "text",
+      "id": "wishlist_label",
+      "label": "Wishlist label",
+      "info": "Read by screen readers and shown in the mobile menu",
+      "default": "Wishlist",
+      "visible_if": "{{ section.settings.show_wishlist }}"
+    },
+    { "type": "checkbox", "id": "show_cart_count", "label": "Show cart count", "default": true },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Text and icons", "default": "#000000" },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "info": "Active link, hover and cart count",
+      "default": "#B88E2F"
+    },
+
+    { "type": "header", "content": "Typography" },
+    { "type": "font_picker", "id": "logo_font", "label": "Store name font", "default": "montserrat_n7" },
+    { "type": "font_picker", "id": "menu_font", "label": "Menu font", "default": "poppins_n5" },
+    {
+      "type": "range",
+      "id": "menu_font_size",
+      "label": "Menu font size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "checkbox", "id": "sticky", "label": "Sticky header", "default": false },
+    {
+      "type": "select",
+      "id": "container_width",
+      "label": "Width",
+      "options": [
+        { "value": "centered", "label": "Centered (1440px)" },
+        { "value": "full", "label": "Full width" }
+      ],
+      "default": "centered"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    }
+  ],
+  "presets": [
+    {
+      "name": "Furniro header"
+    }
+  ]
+}
+{% endschema %}
