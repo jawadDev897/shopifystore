@@ -3,6 +3,11 @@
   Furniro header: logo, main menu, and account / search / wishlist / cart icons.
   It lives in the header group (schema "enabled_on"), so it shows on every page.
   Below 990px the menu moves into a <details> drawer that works without JavaScript.
+  Icons match the Furniro design and come from Iconify sets:
+    icon-furniro-account.svg = Material Design Icons "account-alert-outline" (Apache 2.0)
+    icon-furniro-search.svg  = Akar Icons "search" (MIT)
+    icon-furniro-heart.svg   = Akar Icons "heart" (MIT)
+    icon-furniro-cart.svg    = Ant Design Icons "shopping-cart-outlined" (MIT)
   @example
   Theme editor -> Header group -> Add section -> Furniro header
 {% endcomment %}
@@ -94,7 +99,7 @@
             {%- if show_account -%}
               <li>
                 <a href="{{ routes.account_url }}" class="furniro-header__link furniro-header__drawer-icon-link">
-                  {{- 'icon-account.svg' | inline_asset_content -}}
+                  {{- 'icon-furniro-account.svg' | inline_asset_content -}}
                   <span>{{ 'accessibility.account' | t }}</span>
                 </a>
               </li>
@@ -102,7 +107,7 @@
             {%- if show_wishlist -%}
               <li>
                 <a href="{{ section.settings.wishlist_link }}" class="furniro-header__link furniro-header__drawer-icon-link">
-                  {{- 'icon-heart.svg' | inline_asset_content -}}
+                  {{- 'icon-furniro-heart.svg' | inline_asset_content -}}
                   <span>{{ section.settings.wishlist_label | escape }}</span>
                 </a>
               </li>
@@ -161,27 +166,27 @@
     <div class="furniro-header__icons">
       {%- if show_account -%}
         <a href="{{ routes.account_url }}" class="furniro-header__icon furniro-header__icon--desktop">
-          {{- 'icon-account.svg' | inline_asset_content -}}
+          {{- 'icon-furniro-account.svg' | inline_asset_content -}}
           <span class="visually-hidden">{{ 'accessibility.account' | t }}</span>
         </a>
       {%- endif -%}
 
       {%- if section.settings.show_search -%}
         <a href="{{ routes.search_url }}" class="furniro-header__icon">
-          {{- 'icon-search.svg' | inline_asset_content -}}
+          {{- 'icon-furniro-search.svg' | inline_asset_content -}}
           <span class="visually-hidden">{{ 'content.search' | t }}</span>
         </a>
       {%- endif -%}
 
       {%- if show_wishlist -%}
         <a href="{{ section.settings.wishlist_link }}" class="furniro-header__icon furniro-header__icon--desktop">
-          {{- 'icon-heart.svg' | inline_asset_content -}}
+          {{- 'icon-furniro-heart.svg' | inline_asset_content -}}
           <span class="visually-hidden">{{ section.settings.wishlist_label | escape }}</span>
         </a>
       {%- endif -%}
 
       <a href="{{ routes.cart_url }}" class="furniro-header__icon furniro-header__cart">
-        {{- 'icon-cart.svg' | inline_asset_content -}}
+        {{- 'icon-furniro-cart.svg' | inline_asset_content -}}
         <span class="visually-hidden">{{ 'accessibility.cart' | t }}</span>
         {%- if section.settings.show_cart_count and cart.item_count > 0 -%}
           <span class="furniro-header__cart-count" aria-hidden="true">{{ cart_count_label }}</span>
@@ -294,8 +299,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
     color: inherit;
     transition: color var(--animation-speed, 0.2s) var(--animation-easing, ease);
   }
@@ -427,6 +432,11 @@
 
     .furniro-header__icons {
       gap: clamp(20px, 3vw, 45px);
+    }
+
+    .furniro-header__icon {
+      width: 28px;
+      height: 28px;
     }
 
     .furniro-header__icon--desktop {
