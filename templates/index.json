@@ -13,6 +13,7 @@
       "type": "furniro-hero",
       "settings": {
         "image": "shopify://shop_images/Mask_Group.png",
+        "mobile_image": "shopify://shop_images/image_16.png",
         "height": "medium",
         "subheading": "New Arriva",
         "heading": "Discover Our  New Collection",
