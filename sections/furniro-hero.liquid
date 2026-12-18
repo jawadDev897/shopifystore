@@ -1,0 +1,501 @@
+{% comment %}
+  Section contract.
+  Furniro hero: full-width background photo with a content box
+  (subheading, heading, text, button) placed over it.
+  Desktop (990px+) and tablet (750px+): the box sits over the photo.
+  Mobile: the box sits below the photo, or over it (merchant setting).
+  The photo loads eagerly with high priority when this is the first section.
+  @example
+  Theme editor -> Home page -> Add section -> Furniro hero
+{% endcomment %}
+
+{%- liquid
+  assign image = section.settings.image
+  assign mobile_image = section.settings.mobile_image
+  assign font = section.settings.font
+  assign font_medium = font | font_modify: 'weight', '500'
+  assign font_semibold = font | font_modify: 'weight', '600'
+  assign font_bold = font | font_modify: 'weight', '700'
+
+  assign loading = 'eager'
+  assign fetch_priority = 'auto'
+  if section.index == 1
+    assign fetch_priority = 'high'
+  endif
+  if section.index > 3
+    assign loading = 'lazy'
+  endif
+
+  assign hero_class = 'furniro-hero'
+  assign hero_class = hero_class | append: ' furniro-hero--height-' | append: section.settings.height
+  assign hero_class = hero_class | append: ' furniro-hero--x-' | append: section.settings.box_position
+  assign hero_class = hero_class | append: ' furniro-hero--y-' | append: section.settings.box_vertical
+  assign hero_class = hero_class | append: ' furniro-hero--mobile-' | append: section.settings.mobile_layout
+-%}
+
+{% style %}
+  {{ font | font_face: font_display: 'swap' }}
+  {%- if font_medium -%}{{ font_medium | font_face: font_display: 'swap' }}{%- endif -%}
+  {%- if font_semibold -%}{{ font_semibold | font_face: font_display: 'swap' }}{%- endif -%}
+  {%- if font_bold -%}{{ font_bold | font_face: font_display: 'swap' }}{%- endif -%}
+
+  #shopify-section-{{ section.id }} .furniro-hero {
+    --hero-font-family: {{ font.family }}, {{ font.fallback_families }};
+    --hero-heading-size: {{ section.settings.heading_size }}px;
+    --hero-box-width: {{ section.settings.box_width }}%;
+    --hero-box-radius: {{ section.settings.box_radius }}px;
+    --hero-box-bg: {{ section.settings.box_background }};
+    --hero-text: {{ section.settings.text_color }};
+    --hero-heading: {{ section.settings.heading_color }};
+    --hero-button-bg: {{ section.settings.button_background }};
+    --hero-button-text: {{ section.settings.button_text_color }};
+    --hero-padding-start: {{ section.settings.padding_top }}px;
+    --hero-padding-end: {{ section.settings.padding_bottom }}px;
+  }
+{% endstyle %}
+
+<section class="{{ hero_class }}">
+  <div class="furniro-hero__media">
+    {%- if image != blank -%}
+      <picture>
+        {%- if mobile_image != blank -%}
+          <source
+            media="(max-width: 749px)"
+            srcset="
+              {{ mobile_image | image_url: width: 416 }} 416w,
+              {{ mobile_image | image_url: width: 750 }} 750w,
+              {{ mobile_image | image_url: width: 1100 }} 1100w,
+              {{ mobile_image | image_url: width: 1500 }} 1500w
+            "
+            sizes="100vw"
+          >
+        {%- endif -%}
+        {{
+          image
+          | image_url: width: 3840
+          | image_tag:
+            widths: '416, 750, 1100, 1500, 1920, 2560, 3840',
+            sizes: '100vw',
+            loading: loading,
+            fetchpriority: fetch_priority,
+            class: 'furniro-hero__image'
+        }}
+      </picture>
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'furniro-hero__image furniro-hero__image--placeholder' }}
+    {%- endif -%}
+  </div>
+
+  <div class="furniro-hero__inner">
+    <div class="furniro-hero__box">
+      {%- if section.settings.subheading != blank -%}
+        <p class="furniro-hero__subheading">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <{{ section.settings.heading_tag }} class="furniro-hero__heading">
+          {{- section.settings.heading | escape -}}
+        </{{ section.settings.heading_tag }}>
+      {%- endif -%}
+
+      {%- if section.settings.text != blank -%}
+        <div class="furniro-hero__text">{{ section.settings.text }}</div>
+      {%- endif -%}
+
+      {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+        <a href="{{ section.settings.button_link }}" class="furniro-hero__button">
+          {{- section.settings.button_label | escape -}}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .furniro-hero {
+    position: relative;
+    display: grid;
+    margin-block: var(--hero-padding-start) var(--hero-padding-end);
+    font-family: var(--hero-font-family);
+    color: var(--hero-text);
+    overflow: hidden;
+  }
+
+  /* Photo layer */
+  .furniro-hero__media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: #f4f4f4;
+  }
+
+  .furniro-hero__media picture {
+    display: contents;
+  }
+
+  .furniro-hero__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .furniro-hero__image--placeholder {
+    fill: rgb(0 0 0 / 0.15);
+  }
+
+  /* Content layer: mobile default = box below the photo */
+  .furniro-hero__inner {
+    display: flex;
+    min-width: 0;
+  }
+
+  .furniro-hero__box {
+    width: 100%;
+    min-width: 0;
+    padding: 32px 20px;
+    background: var(--hero-box-bg);
+  }
+
+  .furniro-hero__subheading {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .furniro-hero__heading {
+    margin: 4px 0 0;
+    font-size: clamp(30px, 7vw, var(--hero-heading-size));
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--hero-heading);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .furniro-hero__text {
+    margin-block-start: 16px;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .furniro-hero__text > * {
+    margin: 0;
+  }
+
+  .furniro-hero__text > * + * {
+    margin-block-start: 8px;
+  }
+
+  .furniro-hero__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 180px;
+    min-height: 56px;
+    margin-block-start: 28px;
+    padding-inline: 24px;
+    background: var(--hero-button-bg);
+    color: var(--hero-button-text);
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: filter var(--animation-speed, 0.2s) var(--animation-easing, ease);
+  }
+
+  .furniro-hero__button:hover {
+    filter: brightness(0.9);
+  }
+
+  .furniro-hero__button:focus-visible {
+    outline: 2px solid var(--hero-heading);
+    outline-offset: 4px;
+  }
+
+  /* Mobile option: box over the photo */
+  .furniro-hero--mobile-over .furniro-hero__media {
+    aspect-ratio: auto;
+    min-height: 520px;
+  }
+
+  .furniro-hero--mobile-over .furniro-hero__media,
+  .furniro-hero--mobile-over .furniro-hero__inner {
+    grid-area: 1 / 1;
+  }
+
+  .furniro-hero--mobile-over .furniro-hero__inner {
+    position: relative;
+    align-items: flex-end;
+    padding: 16px;
+  }
+
+  .furniro-hero--mobile-over .furniro-hero__box {
+    border-radius: var(--hero-box-radius);
+    padding: 28px 20px;
+  }
+
+  /* Tablet and desktop: box always sits over the photo */
+  @media screen and (min-width: 750px) {
+    .furniro-hero__media,
+    .furniro-hero__inner {
+      grid-area: 1 / 1;
+    }
+
+    .furniro-hero__media {
+      aspect-ratio: auto;
+    }
+
+    .furniro-hero--height-small .furniro-hero__media {
+      min-height: 500px;
+    }
+
+    .furniro-hero--height-medium .furniro-hero__media {
+      min-height: 716px;
+    }
+
+    .furniro-hero--height-large .furniro-hero__media {
+      min-height: 100svh;
+    }
+
+    .furniro-hero__inner {
+      position: relative;
+      align-items: center;
+      justify-content: flex-end;
+      width: 100%;
+      max-width: 1440px;
+      margin-inline: auto;
+      padding: 40px;
+    }
+
+    .furniro-hero--x-left .furniro-hero__inner {
+      justify-content: flex-start;
+    }
+
+    .furniro-hero--x-center .furniro-hero__inner {
+      justify-content: center;
+    }
+
+    .furniro-hero--y-top .furniro-hero__inner {
+      align-items: flex-start;
+    }
+
+    .furniro-hero--y-bottom .furniro-hero__inner {
+      align-items: flex-end;
+    }
+
+    .furniro-hero__box,
+    .furniro-hero--mobile-over .furniro-hero__box {
+      width: min(70%, 643px);
+      border-radius: var(--hero-box-radius);
+      padding: 48px 40px 37px;
+    }
+
+    .furniro-hero__subheading {
+      font-size: 16px;
+    }
+
+    .furniro-hero__text {
+      margin-block-start: 17px;
+      font-size: 18px;
+      line-height: 24px;
+    }
+
+    .furniro-hero__button {
+      width: 222px;
+      min-height: 74px;
+      margin-block-start: 46px;
+    }
+  }
+
+  /* Desktop: the merchant's box width; design = 643px of 1440px */
+  @media screen and (min-width: 990px) {
+    .furniro-hero__inner {
+      padding: 64px 58px;
+    }
+
+    .furniro-hero__box,
+    .furniro-hero--mobile-over .furniro-hero__box {
+      width: max(var(--hero-box-width), 480px);
+      max-width: 643px;
+      padding: 62px 76px 37px 41px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .furniro-hero__button {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Furniro hero",
+  "class": "furniro-hero-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    { "type": "header", "content": "Image" },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Desktop image",
+      "info": "Recommended: 2880 x 1432px. Set a focal point to keep the main object in view."
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image",
+      "info": "Optional. Uses the desktop image when empty."
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Height",
+      "options": [
+        { "value": "small", "label": "Small (500px)" },
+        { "value": "medium", "label": "Medium (716px)" },
+        { "value": "large", "label": "Full screen" }
+      ],
+      "default": "medium"
+    },
+
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "New Arrival" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Discover Our New Collection" },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading tag",
+      "info": "Use H1 when this is the first section of the page",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut elit tellus, luctus nec ullamcorper mattis.</p>"
+    },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Buy Now" },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link",
+      "info": "The button shows only when a link is set",
+      "default": "/collections/all"
+    },
+
+    { "type": "header", "content": "Box" },
+    {
+      "type": "select",
+      "id": "box_position",
+      "label": "Horizontal position",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "select",
+      "id": "box_vertical",
+      "label": "Vertical position",
+      "options": [
+        { "value": "top", "label": "Top" },
+        { "value": "center", "label": "Center" },
+        { "value": "bottom", "label": "Bottom" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "box_width",
+      "label": "Box width (desktop)",
+      "min": 35,
+      "max": 70,
+      "step": 1,
+      "unit": "%",
+      "default": 49
+    },
+    {
+      "type": "range",
+      "id": "box_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Mobile layout",
+      "options": [
+        { "value": "below", "label": "Box below image" },
+        { "value": "over", "label": "Box over image" }
+      ],
+      "default": "below"
+    },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "box_background", "label": "Box background", "default": "#FFF3E3" },
+    { "type": "color", "id": "text_color", "label": "Subheading and text", "default": "#333333" },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "#B88E2F" },
+    { "type": "color", "id": "button_background", "label": "Button background", "default": "#B88E2F" },
+    { "type": "color", "id": "button_text_color", "label": "Button text", "default": "#FFFFFF" },
+
+    { "type": "header", "content": "Typography" },
+    { "type": "font_picker", "id": "font", "label": "Font", "default": "poppins_n4" },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size (desktop)",
+      "min": 32,
+      "max": 64,
+      "step": 1,
+      "unit": "px",
+      "default": 52
+    },
+
+    { "type": "header", "content": "Spacing" },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top margin",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom margin",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Furniro hero"
+    }
+  ]
+}
+{% endschema %}

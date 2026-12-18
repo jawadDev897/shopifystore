@@ -955,9 +955,36 @@
         "padding-block-start": 48,
         "padding-block-end": 48
       }
+    },
+    "furniro_hero": {
+      "type": "furniro-hero",
+      "settings": {
+        "height": "medium",
+        "subheading": "New Arrival",
+        "heading": "Discover Our New Collection",
+        "heading_tag": "h1",
+        "text": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut elit tellus, luctus nec ullamcorper mattis.</p>",
+        "button_label": "Buy Now",
+        "button_link": "/collections/all",
+        "box_position": "right",
+        "box_vertical": "center",
+        "box_width": 49,
+        "box_radius": 10,
+        "mobile_layout": "below",
+        "box_background": "#FFF3E3",
+        "text_color": "#333333",
+        "heading_color": "#B88E2F",
+        "button_background": "#B88E2F",
+        "button_text_color": "#FFFFFF",
+        "font": "poppins_n4",
+        "heading_size": 52,
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
     }
   },
   "order": [
+    "furniro_hero",
     "slideshow_interior",
     "concepts_features",
     "hero_jVaWmY",
