@@ -1,0 +1,489 @@
+{% comment %}
+  Section contract.
+  Furniro products: heading, a grid of products from one collection, and a "Show More" button.
+  Each card is rendered by the furniro-product-card snippet.
+  Desktop: merchant's column count (up to 4 between 990px and 1199px).
+  Tablet (750px+): 2 columns when the count is even, 3 when it is odd.
+  Mobile: 1 or 2 columns (merchant setting).
+  Without products: sample cards in the theme editor, nothing on the store.
+  @example
+  Theme editor -> Home page -> Add section -> Furniro products
+{% endcomment %}
+
+{%- liquid
+  assign font = section.settings.font
+  assign font_medium = font | font_modify: 'weight', '500'
+  assign font_semibold = font | font_modify: 'weight', '600'
+  assign font_bold = font | font_modify: 'weight', '700'
+
+  assign collection = section.settings.collection
+  assign limit = section.settings.products_limit
+  assign product_count = collection.products_count | default: 0 | at_most: limit
+  assign show_placeholders = false
+  if product_count == 0 and request.design_mode
+    assign show_placeholders = true
+    assign product_count = section.settings.columns | plus: 0
+  endif
+
+  assign columns = section.settings.columns | plus: 0
+  assign small_desktop_columns = columns | at_most: 4
+  assign is_odd = columns | modulo: 2
+  assign tablet_columns = is_odd | plus: 2
+  assign mobile_columns = section.settings.mobile_columns | plus: 0
+
+  # Fewer products than columns: keep the card size and use fewer tracks
+  assign tracks = columns | at_most: product_count
+  assign small_desktop_tracks = small_desktop_columns | at_most: product_count
+  assign tablet_tracks = tablet_columns | at_most: product_count
+
+  assign desktop_size = 100 | divided_by: columns | append: 'vw'
+  assign small_desktop_size = 100 | divided_by: small_desktop_columns | append: 'vw'
+  assign tablet_size = 100 | divided_by: tablet_columns | append: 'vw'
+  assign mobile_size = 100 | divided_by: mobile_columns | append: 'vw'
+  assign sizes = '(min-width: 1200px) ' | append: desktop_size | append: ', (min-width: 990px) ' | append: small_desktop_size | append: ', (min-width: 750px) ' | append: tablet_size | append: ', ' | append: mobile_size
+  if section.settings.container_width == 'centered'
+    assign wide_size = 1236 | divided_by: columns | append: 'px'
+    assign sizes = '(min-width: 1352px) ' | append: wide_size | append: ', ' | append: sizes
+  endif
+
+  assign loading = 'lazy'
+  if section.index == 1
+    assign loading = 'eager'
+  endif
+
+  assign button_link = section.settings.button_link | default: collection.url
+-%}
+
+{%- if product_count > 0 -%}
+  {%- if section.settings.show_share -%}
+    <script src="{{ 'furniro-share.js' | asset_url }}" type="module" fetchpriority="low"></script>
+  {%- endif -%}
+
+  {% style %}
+    {{ font | font_face: font_display: 'swap' }}
+    {%- if font_medium -%}{{ font_medium | font_face: font_display: 'swap' }}{%- endif -%}
+    {%- if font_semibold -%}{{ font_semibold | font_face: font_display: 'swap' }}{%- endif -%}
+    {%- if font_bold -%}{{ font_bold | font_face: font_display: 'swap' }}{%- endif -%}
+
+    #shopify-section-{{ section.id }} .furniro-products {
+      --products-font-family: {{ font.family }}, {{ font.fallback_families }};
+      --products-heading-size: {{ section.settings.heading_size }}px;
+      --products-gap: {{ section.settings.gap }}px;
+      --products-columns: {{ columns }};
+      --products-tracks: {{ tracks }};
+      --products-small-desktop-columns: {{ small_desktop_columns }};
+      --products-small-desktop-tracks: {{ small_desktop_tracks }};
+      --products-tablet-columns: {{ tablet_columns }};
+      --products-tablet-tracks: {{ tablet_tracks }};
+      --products-mobile-columns: {{ mobile_columns }};
+      --products-bg: {{ section.settings.background_color }};
+      --products-heading: {{ section.settings.heading_color }};
+      --products-padding-start: {{ section.settings.padding_top }}px;
+      --products-padding-end: {{ section.settings.padding_bottom }}px;
+      --card-font-family: var(--products-font-family);
+      --card-ratio: {{ section.settings.image_ratio }};
+      --card-radius: {{ section.settings.card_radius }}px;
+      --card-background: {{ section.settings.card_background }};
+      --card-text: {{ section.settings.card_text_color }};
+      --card-muted: {{ section.settings.card_muted_color }};
+      --card-accent: {{ section.settings.accent_color }};
+      --card-sale-badge: {{ section.settings.sale_badge_color }};
+      --card-new-badge: {{ section.settings.new_badge_color }};
+    }
+  {% endstyle %}
+
+  <section class="furniro-products furniro-products--{{ section.settings.container_width }}">
+    <div class="furniro-products__inner">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="furniro-products__heading">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+
+      <ul class="furniro-products__list" role="list">
+        {%- if show_placeholders -%}
+          {%- for i in (1..product_count) -%}
+            {%- assign placeholder_name = i | modulo: 6 | plus: 1 | prepend: 'product-' -%}
+            <li class="furniro-products__item">
+              <div class="furniro-card">
+                <div class="furniro-card__media">
+                  {{ placeholder_name | placeholder_svg_tag: 'furniro-card__image furniro-card__image--placeholder' }}
+                </div>
+                <div class="furniro-card__info">
+                  <h3 class="furniro-card__title">Product title</h3>
+                  <div class="furniro-card__prices">
+                    <span class="furniro-card__price">{{ 1999 | money }}</span>
+                  </div>
+                </div>
+              </div>
+            </li>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for product in collection.products limit: limit -%}
+            <li class="furniro-products__item">
+              {% render 'furniro-product-card',
+                product: product,
+                section_id: section.id,
+                sizes: sizes,
+                loading: loading,
+                show_subtitle: section.settings.show_subtitle,
+                show_sale_badge: section.settings.show_sale_badge,
+                show_new_badge: section.settings.show_new_badge,
+                new_badge_label: section.settings.new_badge_label,
+                show_add_to_cart: section.settings.show_add_to_cart,
+                show_share: section.settings.show_share,
+                share_label: section.settings.share_label,
+                copied_label: section.settings.copied_label
+              %}
+            </li>
+          {%- endfor -%}
+        {%- endif -%}
+      </ul>
+
+      {%- if section.settings.button_label != blank and button_link != blank -%}
+        <div class="furniro-products__footer">
+          <a class="furniro-products__button" href="{{ button_link }}">
+            {{- section.settings.button_label | escape -}}
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .furniro-products {
+    --products-page-padding: 16px;
+
+    padding-block: calc(var(--products-padding-start) * 0.7) calc(var(--products-padding-end) * 0.7);
+    background: var(--products-bg);
+    font-family: var(--products-font-family);
+  }
+
+  .furniro-products__inner {
+    padding-inline: var(--products-page-padding);
+  }
+
+  .furniro-products__heading {
+    margin: 0 0 24px;
+    /* The theme's h2 rules set their own font, so set the section font here */
+    font-family: var(--products-font-family);
+    font-style: normal;
+    font-size: clamp(24px, 7vw, var(--products-heading-size));
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: normal;
+    text-align: center;
+    text-transform: none;
+    color: var(--products-heading);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .furniro-products__list {
+    display: grid;
+    grid-template-columns: repeat(var(--products-mobile-columns), minmax(0, 1fr));
+    gap: min(var(--products-gap), 12px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .furniro-products__item {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .furniro-products__footer {
+    margin-block-start: 28px;
+    text-align: center;
+  }
+
+  .furniro-products__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: min(245px, 100%);
+    min-height: 48px;
+    padding: 10px 24px;
+    border: 1px solid var(--card-accent);
+    color: var(--card-accent);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .furniro-products__button:hover {
+    background: var(--card-accent);
+    color: #fff;
+  }
+
+  .furniro-products__button:focus-visible {
+    outline: 2px solid var(--card-accent);
+    outline-offset: 3px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .furniro-products {
+      --products-page-padding: 40px;
+      --products-row-columns: var(--products-tablet-columns);
+      --products-row-tracks: var(--products-tablet-tracks);
+      --products-row-gap: min(var(--products-gap), 24px);
+
+      padding-block: var(--products-padding-start) var(--products-padding-end);
+    }
+
+    .furniro-products__heading {
+      margin-block-end: 32px;
+    }
+
+    /* Card width comes from the column count, so fewer products never stretch */
+    .furniro-products__list {
+      grid-template-columns: repeat(
+        var(--products-row-tracks),
+        calc((100% - (var(--products-row-columns) - 1) * var(--products-row-gap)) / var(--products-row-columns))
+      );
+      justify-content: center;
+      gap: var(--products-row-gap);
+    }
+
+    .furniro-products__footer {
+      margin-block-start: 32px;
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .furniro-products {
+      --products-page-padding: 58px;
+      --products-row-columns: var(--products-small-desktop-columns);
+      --products-row-tracks: var(--products-small-desktop-tracks);
+    }
+
+    .furniro-products--centered .furniro-products__inner {
+      max-width: calc(1236px + 2 * var(--products-page-padding));
+      margin-inline: auto;
+    }
+  }
+
+  @media screen and (min-width: 1200px) {
+    .furniro-products {
+      --products-row-columns: var(--products-columns);
+      --products-row-tracks: var(--products-tracks);
+      --products-row-gap: var(--products-gap);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Furniro products",
+  "class": "furniro-products-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Our Products" },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Products show in the collection's own sort order."
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "label": "Products to show",
+      "min": 2,
+      "max": 24,
+      "step": 1,
+      "default": 8
+    },
+
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select",
+      "id": "columns",
+      "label": "Columns (desktop)",
+      "info": "Tablet shows 2 or 3 columns.",
+      "options": [
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4" },
+        { "value": "5", "label": "5" }
+      ],
+      "default": "4"
+    },
+    {
+      "type": "select",
+      "id": "mobile_columns",
+      "label": "Columns (mobile)",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "select",
+      "id": "container_width",
+      "label": "Section width",
+      "options": [
+        { "value": "centered", "label": "Centered" },
+        { "value": "full", "label": "Full width" }
+      ],
+      "default": "centered"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Space between cards",
+      "info": "Smaller screens limit the space.",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+
+    { "type": "header", "content": "Product card" },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "options": [
+        { "value": "285 / 301", "label": "Standard" },
+        { "value": "1 / 1", "label": "Square (1:1)" },
+        { "value": "4 / 5", "label": "Portrait (4:5)" },
+        { "value": "4 / 3", "label": "Landscape (4:3)" }
+      ],
+      "default": "285 / 301"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "show_subtitle",
+      "label": "Show subtitle",
+      "info": "Uses the product metafield custom.subtitle.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sale_badge",
+      "label": "Show sale badge",
+      "info": "Shows when the compare-at price is higher than the price.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_new_badge",
+      "label": "Show new badge",
+      "info": "Shows on products tagged \"new\".",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "new_badge_label",
+      "label": "New badge text",
+      "default": "New",
+      "visible_if": "{{ section.settings.show_new_badge }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_add_to_cart",
+      "label": "Show add to cart",
+      "info": "Products with options open the product page.",
+      "default": true
+    },
+    { "type": "checkbox", "id": "show_share", "label": "Show share", "default": true },
+    {
+      "type": "text",
+      "id": "share_label",
+      "label": "Share text",
+      "default": "Share",
+      "visible_if": "{{ section.settings.show_share }}"
+    },
+    {
+      "type": "text",
+      "id": "copied_label",
+      "label": "Link copied text",
+      "default": "Link copied",
+      "visible_if": "{{ section.settings.show_share }}"
+    },
+
+    { "type": "header", "content": "Button" },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button text",
+      "info": "Leave empty to hide the button.",
+      "default": "Show More"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link",
+      "info": "Opens the chosen collection when empty."
+    },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "#3A3A3A" },
+    { "type": "color", "id": "card_background", "label": "Card background", "default": "#F4F5F7" },
+    { "type": "color", "id": "card_text_color", "label": "Card title and price", "default": "#3A3A3A" },
+    { "type": "color", "id": "card_muted_color", "label": "Subtitle and old price", "default": "#707070" },
+    { "type": "color", "id": "accent_color", "label": "Buttons", "default": "#B88E2F" },
+    { "type": "color", "id": "sale_badge_color", "label": "Sale badge", "default": "#E97171" },
+    { "type": "color", "id": "new_badge_color", "label": "New badge", "default": "#2EC1AC" },
+
+    { "type": "header", "content": "Typography" },
+    { "type": "font_picker", "id": "font", "label": "Font", "default": "poppins_n4" },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size (desktop)",
+      "min": 24,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    },
+
+    { "type": "header", "content": "Spacing" },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "presets": [
+    {
+      "name": "Furniro products"
+    }
+  ]
+}
+{% endschema %}

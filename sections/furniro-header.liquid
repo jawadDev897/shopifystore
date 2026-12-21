@@ -28,11 +28,6 @@
     assign show_wishlist = true
   endif
 
-  assign cart_count_label = cart.item_count
-  if cart.item_count > 99
-    assign cart_count_label = '99+'
-  endif
-
   assign header_class = 'furniro-header'
   if section.settings.sticky
     assign header_class = header_class | append: ' furniro-header--sticky'
@@ -63,6 +58,10 @@
     --furniro-menu-font-size: {{ section.settings.menu_font_size }}px;
   }
 {% endstyle %}
+
+{%- if section.settings.show_cart_count -%}
+  <script src="{{ 'cart-icon.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{%- endif -%}
 
 <header class="{{ header_class }}">
   <div class="furniro-header__inner">
@@ -189,9 +188,21 @@
       <a href="{{ routes.cart_url }}" class="furniro-header__icon furniro-header__cart">
         {{- 'icon-furniro-cart.svg' | inline_asset_content -}}
         <span class="visually-hidden">{{ 'accessibility.cart' | t }}</span>
-        {%- if section.settings.show_cart_count and cart.item_count > 0 -%}
-          <span class="furniro-header__cart-count" aria-hidden="true">{{ cart_count_label }}</span>
-          <span class="visually-hidden">{{ 'accessibility.cart_count' | t }}: {{ cart.item_count }}</span>
+        {%- if section.settings.show_cart_count -%}
+          {%- comment -%} The theme's cart-icon.js updates the number when the cart changes. Over 99 it is empty and CSS shows 99+ {%- endcomment -%}
+          <cart-icon>
+            <span ref="cartBubble" class="furniro-header__cart-count{% if cart.item_count == 0 %} visually-hidden{% endif %}">
+              <span ref="cartBubbleText">
+                <span class="visually-hidden">{{ 'accessibility.cart_count' | t }}:</span>
+                <span
+                  ref="cartBubbleCount"
+                  class="furniro-header__cart-number{% if cart.item_count == 0 %} hidden{% endif %}"
+                >
+                  {%- if cart.item_count < 100 -%}{{ cart.item_count }}{%- endif -%}
+                </span>
+              </span>
+            </span>
+          </cart-icon>
         {%- endif -%}
       </a>
     </div>
@@ -333,6 +344,10 @@
     color: #fff;
     font-size: 11px;
     line-height: 1;
+  }
+
+  .furniro-header__cart-number:empty::before {
+    content: '99+';
   }
 
   /* Mobile drawer */

@@ -1,0 +1,500 @@
+{%- doc -%}
+  Furniro product card: photo, badge, title, subtitle, price, add to cart and share.
+  With a mouse the buttons show over the card on hover or keyboard focus.
+  On touch screens and below 750px they always show under the price.
+
+  Colors and sizes come from --card-* custom properties set by the section.
+  The section must load furniro-share.js when show_share is true.
+
+  @param {product} product - The product to render
+  @param {string} section_id - The section ID
+  @param {string} [sizes] - The sizes attribute for the photo
+  @param {string} [loading] - lazy (default) or eager
+  @param {boolean} [show_subtitle] - Show the custom.subtitle metafield
+  @param {boolean} [show_sale_badge] - Show the discount badge
+  @param {boolean} [show_new_badge] - Show the new badge for products tagged "new"
+  @param {string} [new_badge_label] - Text of the new badge
+  @param {boolean} [show_add_to_cart] - Show the add to cart button
+  @param {boolean} [show_share] - Show the share button
+  @param {string} [share_label] - Text of the share button
+  @param {string} [copied_label] - Message after the link is copied
+
+  @example
+  {% render 'furniro-product-card', product: product, section_id: section.id, show_add_to_cart: true %}
+{%- enddoc -%}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign loading = loading | default: 'lazy'
+  assign sizes = sizes | default: '(min-width: 990px) 25vw, 50vw'
+  assign subtitle = product.metafields.custom.subtitle.value
+
+  assign on_sale = false
+  if product.compare_at_price > product.price
+    assign on_sale = true
+  endif
+
+  assign tags = product.tags | join: ',' | downcase | prepend: ',' | append: ','
+
+  # One badge per card: sold out, then sale, then new
+  assign badge_type = ''
+  assign badge_label = ''
+  if product.available == false
+    assign badge_type = 'sold-out'
+    assign badge_label = 'content.product_badge_sold_out' | t
+  elsif on_sale and show_sale_badge
+    assign badge_type = 'sale'
+    assign badge_label = 'content.product_badge_sale' | t
+    unless product.price_varies
+      assign discount = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round
+      if discount > 0
+        assign badge_label = discount | prepend: '-' | append: '%'
+      endif
+    endunless
+  elsif show_new_badge and new_badge_label != blank and tags contains ',new,'
+    assign badge_type = 'new'
+    assign badge_label = new_badge_label
+  endif
+
+  # Products with options go to the product page, so no one adds the wrong size
+  assign can_add_directly = false
+  if product.variants_count == 1 and product.requires_selling_plan == false and product.selling_plan_groups.size == 0
+    assign can_add_directly = true
+  endif
+
+  assign add_to_cart_text = 'actions.add_to_cart' | t
+  assign form_id = 'FurniroCard-' | append: section_id | append: '-' | append: product.id
+-%}
+
+<div class="furniro-card">
+  <div class="furniro-card__media">
+    {%- if product.featured_media != blank -%}
+      {{
+        product.featured_media
+        | image_url: width: 1200
+        | image_tag: widths: '180, 240, 300, 400, 500, 600, 800, 1000, 1200', sizes: sizes, loading: loading, class: 'furniro-card__image'
+      }}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'furniro-card__image furniro-card__image--placeholder' }}
+    {%- endif -%}
+
+    {%- if badge_label != blank -%}
+      <span class="furniro-card__badge furniro-card__badge--{{ badge_type }}">{{ badge_label | escape }}</span>
+    {%- endif -%}
+  </div>
+
+  <div class="furniro-card__info">
+    <h3 class="furniro-card__title">
+      <a class="furniro-card__link" href="{{ product.url }}">{{ product.title | escape }}</a>
+    </h3>
+
+    {%- if show_subtitle and subtitle != blank -%}
+      <p class="furniro-card__subtitle">{{ subtitle | escape }}</p>
+    {%- endif -%}
+
+    <div class="furniro-card__prices">
+      {%- if product.price_varies -%}
+        {%- assign price_min = product.price_min | money -%}
+        <span class="furniro-card__price">{{ 'content.price_from' | t: price: price_min }}</span>
+      {%- else -%}
+        <span class="furniro-card__price">
+          {%- if on_sale -%}
+            <span class="visually-hidden">{{ 'content.price_sale' | t }}&nbsp;</span>
+          {%- endif -%}
+          <bdi>{{ product.price | money }}</bdi>
+        </span>
+        {%- if on_sale -%}
+          <span class="furniro-card__old-price">
+            <span class="visually-hidden">{{ 'content.price_regular' | t }}&nbsp;</span>
+            <s>
+              <bdi>{{ product.compare_at_price | money }}</bdi>
+            </s>
+          </span>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+
+    {%- if variant.unit_price_measurement -%}
+      {% render 'unit-price', price: variant.unit_price, measurement: variant.unit_price_measurement %}
+    {%- endif -%}
+  </div>
+
+  {%- if show_add_to_cart or show_share -%}
+    <div class="furniro-card__actions">
+      {%- if show_add_to_cart -%}
+        {%- if product.available == false -%}
+          <button type="button" class="button furniro-card__button" disabled>
+            {{ 'content.product_badge_sold_out' | t }}
+          </button>
+        {%- elsif can_add_directly -%}
+          <product-form-component
+            id="{{ form_id }}-component"
+            class="furniro-card__form"
+            data-section-id="{{ section_id }}"
+            data-product-id="{{ product.id }}"
+            on:submit="/handleSubmit"
+          >
+            <div class="visually-hidden" role="status" aria-live="assertive" aria-atomic="true" ref="liveRegion"></div>
+            {%- form 'product', product, id: form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+              <input type="hidden" name="id" ref="variantId" value="{{ variant.id }}">
+              <input type="hidden" name="quantity" value="{{ variant.quantity_rule.min | default: 1 }}">
+              {% render 'add-to-cart-button',
+                can_add_to_cart: true,
+                add_to_cart_text: add_to_cart_text,
+                product: product,
+                show_icon: false,
+                class: 'furniro-card__button add-to-cart-button'
+              %}
+              {%- comment -%} product-form.js writes the message after these two nodes, so keep them without spaces {%- endcomment -%}
+              <p class="furniro-card__error hidden" ref="addToCartTextError"><span></span><span></span></p>
+            {%- endform -%}
+          </product-form-component>
+        {%- else -%}
+          <a class="button furniro-card__button" href="{{ product.url }}">
+            {{- 'actions.choose' | t -}}
+            <span class="visually-hidden">&nbsp;{{ product.title | escape }}</span>
+          </a>
+        {%- endif -%}
+      {%- endif -%}
+
+      {%- if show_share and share_label != blank -%}
+        <furniro-share
+          class="furniro-card__share"
+          data-url="{{ product.url }}"
+          data-title="{{ product.title | escape }}"
+          data-copied-label="{{ copied_label | escape }}"
+        >
+          <button type="button" class="furniro-card__share-button">
+            {{- 'icon-furniro-share.svg' | inline_asset_content -}}
+            <span class="furniro-card__share-label">{{ share_label | escape }}</span>
+            <span class="visually-hidden">&nbsp;{{ product.title | escape }}</span>
+          </button>
+          <span class="furniro-card__share-status" role="status"></span>
+        </furniro-share>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</div>
+
+{% render 'add-to-cart-button-styles' %}
+
+{% stylesheet %}
+  /* Text sizes follow the card's own width (cqi), so any column count fits */
+  .furniro-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: var(--card-radius, 0);
+    background: var(--card-background, #f4f5f7);
+    color: var(--card-text, #3a3a3a);
+    font-family: var(--card-font-family, inherit);
+    container-type: inline-size;
+    overflow: hidden;
+  }
+
+  .furniro-card:has(.furniro-card__link:focus-visible) {
+    outline: 2px solid var(--card-accent, #b88e2f);
+    outline-offset: 3px;
+  }
+
+  .furniro-card__media {
+    position: relative;
+    aspect-ratio: var(--card-ratio, 285 / 301);
+    overflow: hidden;
+  }
+
+  .furniro-card__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .furniro-card__image--placeholder {
+    background: #e9eaec;
+    fill: rgb(0 0 0 / 0.2);
+  }
+
+  .furniro-card__badge {
+    position: absolute;
+    inset-block-start: clamp(8px, 8.4cqi, 24px);
+    inset-inline-end: clamp(8px, 8.4cqi, 24px);
+    display: grid;
+    place-items: center;
+    width: clamp(40px, 16.8cqi, 48px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--card-badge-background, #3a3a3a);
+    color: #fff;
+    font-size: clamp(12px, 5.6cqi, 16px);
+    font-weight: 500;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .furniro-card__badge--sale {
+    --card-badge-background: var(--card-sale-badge, #e97171);
+  }
+
+  .furniro-card__badge--new {
+    --card-badge-background: var(--card-new-badge, #2ec1ac);
+  }
+
+  .furniro-card__badge--sold-out {
+    font-size: 11px;
+  }
+
+  .furniro-card__info {
+    flex: 1;
+    padding: clamp(10px, 5.6cqi, 16px) clamp(10px, 5.6cqi, 16px) clamp(12px, 10cqi, 28px);
+  }
+
+  .furniro-card__title {
+    margin: 0;
+    /* The theme's h3 rules set their own font, so set the card font here */
+    font-family: inherit;
+    font-style: normal;
+    font-size: clamp(16px, 8.4cqi, 24px);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: normal;
+    text-transform: none;
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .furniro-card__title > .furniro-card__link,
+  .furniro-card__title > .furniro-card__link:hover {
+    display: -webkit-box;
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  /* The title link covers the whole card */
+  .furniro-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .furniro-card__subtitle {
+    margin: 6px 0 0;
+    font-size: clamp(13px, 5.6cqi, 16px);
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--card-muted, #707070);
+    overflow-wrap: anywhere;
+  }
+
+  .furniro-card__prices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 16px;
+    margin-block-start: 6px;
+  }
+
+  .furniro-card__price {
+    font-size: clamp(15px, 7cqi, 20px);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .furniro-card__old-price {
+    font-size: clamp(13px, 5.6cqi, 16px);
+    line-height: 1.5;
+    color: var(--card-muted, #707070);
+  }
+
+  /* Base: buttons under the price */
+  .furniro-card__actions {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 0 clamp(10px, 5.6cqi, 16px) clamp(10px, 5.6cqi, 16px);
+  }
+
+  .furniro-card__form,
+  .furniro-card__actions > .furniro-card__button {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .furniro-card .furniro-card__button {
+    --button-color: var(--card-accent, #b88e2f);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 8px;
+    border-radius: 0;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--card-accent, #b88e2f);
+    font-family: inherit;
+    font-size: clamp(13px, 5.6cqi, 16px);
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    text-transform: none;
+  }
+
+  .furniro-card .furniro-card__button:not([data-added='true']) {
+    color: var(--card-accent, #b88e2f);
+  }
+
+  .furniro-card .furniro-card__button:hover:not(:disabled, [data-added='true']) {
+    background: var(--card-accent, #b88e2f);
+    color: #fff;
+  }
+
+  .furniro-card .furniro-card__button:disabled {
+    box-shadow: inset 0 0 0 1px #c4c4c4;
+    color: #6b6b6b;
+    cursor: not-allowed;
+  }
+
+  .furniro-card .furniro-card__button:focus-visible,
+  .furniro-card__share-button:focus-visible {
+    outline: 2px solid var(--card-accent, #b88e2f);
+    outline-offset: 2px;
+  }
+
+  .furniro-card__error {
+    margin: 6px 0 0;
+    padding: 4px 6px;
+    background: #fff;
+    color: #b3261e;
+    font-size: 12px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .furniro-card__share {
+    position: relative;
+    flex: none;
+  }
+
+  .furniro-card__share:not(:defined) {
+    display: none;
+  }
+
+  .furniro-card__share-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+
+  .furniro-card__share-button svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+
+  .furniro-card__share-label {
+    display: none;
+  }
+
+  .furniro-card__share-status:not(:empty) {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-end: 0;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: #3a3a3a;
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  /* Mouse on tablet and desktop: buttons over the card */
+  @media (hover: hover) and (pointer: fine) and (min-width: 750px) {
+    .furniro-card__actions {
+      position: absolute;
+      inset: 0;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px;
+      background: rgb(58 58 58 / 0.72);
+      color: #fff;
+      opacity: 0;
+      /* Clicks outside the buttons still reach the card link */
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .furniro-card:hover .furniro-card__actions,
+    .furniro-card:has(:focus-visible) .furniro-card__actions {
+      opacity: 1;
+    }
+
+    .furniro-card:hover .furniro-card__actions :is(a, button),
+    .furniro-card:has(:focus-visible) .furniro-card__actions :is(a, button) {
+      pointer-events: auto;
+    }
+
+    .furniro-card__form,
+    .furniro-card__actions > .furniro-card__button {
+      flex: none;
+      width: min(100%, 202px);
+    }
+
+    .furniro-card .furniro-card__button {
+      min-height: 48px;
+      box-shadow: none;
+    }
+
+    .furniro-card .furniro-card__button:focus-visible,
+    .furniro-card__share-button:focus-visible {
+      outline-color: #fff;
+    }
+
+    .furniro-card__share-button svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .furniro-card__share-label {
+      display: inline;
+    }
+
+    .furniro-card__share-status:not(:empty) {
+      inset-block: 100% auto;
+      inset-inline-end: 50%;
+      transform: translateX(50%);
+      background: #fff;
+      color: #3a3a3a;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .furniro-card__actions {
+      transition: none;
+    }
+  }
+{% endstylesheet %}

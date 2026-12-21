@@ -87,6 +87,42 @@
         "padding_bottom": 56
       }
     },
+    "furniro_products": {
+      "type": "furniro-products",
+      "settings": {
+        "heading": "Our Products",
+        "collection": "all",
+        "products_limit": 8,
+        "columns": "4",
+        "mobile_columns": "2",
+        "container_width": "centered",
+        "gap": 32,
+        "image_ratio": "285 / 301",
+        "card_radius": 0,
+        "show_subtitle": true,
+        "show_sale_badge": true,
+        "show_new_badge": true,
+        "new_badge_label": "New",
+        "show_add_to_cart": true,
+        "show_share": true,
+        "share_label": "Share",
+        "copied_label": "Link copied",
+        "button_label": "Show More",
+        "button_link": "",
+        "background_color": "#ffffff",
+        "heading_color": "#3a3a3a",
+        "card_background": "#f4f5f7",
+        "card_text_color": "#3a3a3a",
+        "card_muted_color": "#707070",
+        "accent_color": "#b88e2f",
+        "sale_badge_color": "#e97171",
+        "new_badge_color": "#2ec1ac",
+        "font": "poppins_n4",
+        "heading_size": 40,
+        "padding_top": 56,
+        "padding_bottom": 56
+      }
+    },
     "slideshow_interior": {
       "type": "slideshow",
       "blocks": {
@@ -1038,6 +1074,7 @@
   "order": [
     "furniro_hero",
     "furniro_categories",
+    "furniro_products",
     "slideshow_interior",
     "concepts_features",
     "hero_jVaWmY",
