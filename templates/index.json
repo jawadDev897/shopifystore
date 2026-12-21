@@ -37,6 +37,53 @@
         "padding_bottom": 0
       }
     },
+    "furniro_categories": {
+      "type": "furniro-categories",
+      "blocks": {
+        "category_dining": {
+          "type": "category",
+          "settings": {
+            "collection": "dining"
+          }
+        },
+        "category_living": {
+          "type": "category",
+          "settings": {
+            "collection": "living"
+          }
+        },
+        "category_bedroom": {
+          "type": "category",
+          "settings": {
+            "collection": "bedroom"
+          }
+        }
+      },
+      "block_order": [
+        "category_dining",
+        "category_living",
+        "category_bedroom"
+      ],
+      "settings": {
+        "heading": "Browse The Range",
+        "subheading": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+        "columns": "3",
+        "container_width": "centered",
+        "gap": 20,
+        "text_align": "center",
+        "mobile_layout": "swipe",
+        "image_ratio": "4 / 5",
+        "image_radius": 10,
+        "background_color": "#ffffff",
+        "heading_color": "#333333",
+        "text_color": "#666666",
+        "card_title_color": "#333333",
+        "font": "poppins_n4",
+        "heading_size": 32,
+        "padding_top": 56,
+        "padding_bottom": 56
+      }
+    },
     "slideshow_interior": {
       "type": "slideshow",
       "blocks": {
@@ -987,6 +1034,7 @@
   },
   "order": [
     "furniro_hero",
+    "furniro_categories",
     "slideshow_interior",
     "concepts_features",
     "hero_jVaWmY",
