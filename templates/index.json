@@ -84,7 +84,7 @@
         "font": "poppins_n4",
         "heading_size": 32,
         "padding_top": 56,
-        "padding_bottom": 56
+        "padding_bottom": 0
       }
     },
     "furniro_products": {
@@ -94,7 +94,7 @@
         "collection": "all",
         "products_limit": 8,
         "columns": "4",
-        "mobile_columns": "2",
+        "mobile_layout": "swipe",
         "container_width": "centered",
         "gap": 32,
         "image_ratio": "285 / 301",
@@ -120,7 +120,7 @@
         "font": "poppins_n4",
         "heading_size": 40,
         "padding_top": 56,
-        "padding_bottom": 56
+        "padding_bottom": 0
       }
     },
     "slideshow_interior": {

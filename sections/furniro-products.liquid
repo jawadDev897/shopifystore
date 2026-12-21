@@ -4,7 +4,7 @@
   Each card is rendered by the furniro-product-card snippet.
   Desktop: merchant's column count (up to 4 between 990px and 1199px).
   Tablet (750px+): 2 columns when the count is even, 3 when it is odd.
-  Mobile: 1 or 2 columns (merchant setting).
+  Mobile: slider, 2 columns or 1 column (merchant setting).
   Without products: sample cards in the theme editor, nothing on the store.
   @example
   Theme editor -> Home page -> Add section -> Furniro products
@@ -29,7 +29,12 @@
   assign small_desktop_columns = columns | at_most: 4
   assign is_odd = columns | modulo: 2
   assign tablet_columns = is_odd | plus: 2
-  assign mobile_columns = section.settings.mobile_columns | plus: 0
+
+  # A single product has nothing to slide to
+  assign mobile_layout = section.settings.mobile_layout
+  if product_count == 1
+    assign mobile_layout = 'stacked'
+  endif
 
   # Fewer products than columns: keep the card size and use fewer tracks
   assign tracks = columns | at_most: product_count
@@ -39,7 +44,16 @@
   assign desktop_size = 100 | divided_by: columns | append: 'vw'
   assign small_desktop_size = 100 | divided_by: small_desktop_columns | append: 'vw'
   assign tablet_size = 100 | divided_by: tablet_columns | append: 'vw'
-  assign mobile_size = 100 | divided_by: mobile_columns | append: 'vw'
+
+  case mobile_layout
+    when 'swipe'
+      assign mobile_size = '70vw'
+    when 'two'
+      assign mobile_size = '50vw'
+    else
+      assign mobile_size = '100vw'
+  endcase
+
   assign sizes = '(min-width: 1200px) ' | append: desktop_size | append: ', (min-width: 990px) ' | append: small_desktop_size | append: ', (min-width: 750px) ' | append: tablet_size | append: ', ' | append: mobile_size
   if section.settings.container_width == 'centered'
     assign wide_size = 1236 | divided_by: columns | append: 'px'
@@ -75,7 +89,6 @@
       --products-small-desktop-tracks: {{ small_desktop_tracks }};
       --products-tablet-columns: {{ tablet_columns }};
       --products-tablet-tracks: {{ tablet_tracks }};
-      --products-mobile-columns: {{ mobile_columns }};
       --products-bg: {{ section.settings.background_color }};
       --products-heading: {{ section.settings.heading_color }};
       --products-padding-start: {{ section.settings.padding_top }}px;
@@ -92,7 +105,7 @@
     }
   {% endstyle %}
 
-  <section class="furniro-products furniro-products--{{ section.settings.container_width }}">
+  <section class="furniro-products furniro-products--{{ section.settings.container_width }} furniro-products--mobile-{{ mobile_layout }}">
     <div class="furniro-products__inner">
       {%- if section.settings.heading != blank -%}
         <h2 class="furniro-products__heading">{{ section.settings.heading | escape }}</h2>
@@ -153,6 +166,7 @@
   .furniro-products {
     --products-page-padding: 16px;
 
+    /* Same scale as the theme: 70% below 990px */
     padding-block: calc(var(--products-padding-start) * 0.7) calc(var(--products-padding-end) * 0.7);
     background: var(--products-bg);
     font-family: var(--products-font-family);
@@ -180,7 +194,7 @@
 
   .furniro-products__list {
     display: grid;
-    grid-template-columns: repeat(var(--products-mobile-columns), minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: min(var(--products-gap), 12px);
     margin: 0;
     padding: 0;
@@ -193,7 +207,7 @@
   }
 
   .furniro-products__footer {
-    margin-block-start: 28px;
+    margin-block-start: 24px;
     text-align: center;
   }
 
@@ -223,18 +237,48 @@
     outline-offset: 3px;
   }
 
+  @media screen and (max-width: 749px) {
+    .furniro-products--mobile-two .furniro-products__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Slider: runs to the screen edges, and the next card peeks in */
+    .furniro-products--mobile-swipe .furniro-products__list {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: min(70%, 300px);
+      /* Block padding leaves room for the focus outline; the margin takes it back */
+      margin: -6px calc(var(--products-page-padding) * -1);
+      padding: 6px var(--products-page-padding);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-padding-inline: var(--products-page-padding);
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .furniro-products--mobile-swipe .furniro-products__item {
+      scroll-snap-align: start;
+    }
+  }
+
+  /* A narrow window with a mouse cannot swipe, so it gets a scrollbar */
+  @media screen and (max-width: 749px) and (hover: hover) and (pointer: fine) {
+    .furniro-products--mobile-swipe .furniro-products__list {
+      scrollbar-width: thin;
+    }
+  }
+
   @media screen and (min-width: 750px) {
     .furniro-products {
       --products-page-padding: 40px;
       --products-row-columns: var(--products-tablet-columns);
       --products-row-tracks: var(--products-tablet-tracks);
       --products-row-gap: min(var(--products-gap), 24px);
-
-      padding-block: var(--products-padding-start) var(--products-padding-end);
     }
 
     .furniro-products__heading {
-      margin-block-end: 32px;
+      margin-block-end: 40px;
     }
 
     /* Card width comes from the column count, so fewer products never stretch */
@@ -248,7 +292,7 @@
     }
 
     .furniro-products__footer {
-      margin-block-start: 32px;
+      margin-block-start: 40px;
     }
   }
 
@@ -257,6 +301,8 @@
       --products-page-padding: 58px;
       --products-row-columns: var(--products-small-desktop-columns);
       --products-row-tracks: var(--products-small-desktop-tracks);
+
+      padding-block: var(--products-padding-start) var(--products-padding-end);
     }
 
     .furniro-products--centered .furniro-products__inner {
@@ -316,13 +362,14 @@
     },
     {
       "type": "select",
-      "id": "mobile_columns",
-      "label": "Columns (mobile)",
+      "id": "mobile_layout",
+      "label": "Mobile layout",
       "options": [
-        { "value": "1", "label": "1" },
-        { "value": "2", "label": "2" }
+        { "value": "swipe", "label": "Slider" },
+        { "value": "two", "label": "2 columns grid" },
+        { "value": "stacked", "label": "1 column" }
       ],
-      "default": "2"
+      "default": "swipe"
     },
     {
       "type": "select",
@@ -473,11 +520,12 @@
       "type": "range",
       "id": "padding_bottom",
       "label": "Bottom padding",
+      "info": "Keep 0: the next section adds its own space on top.",
       "min": 0,
       "max": 100,
       "step": 4,
       "unit": "px",
-      "default": 56
+      "default": 0
     }
   ],
   "presets": [
