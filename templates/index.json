@@ -43,7 +43,7 @@
         "category_dining": {
           "type": "category",
           "settings": {
-            "collection": "mens-t-shirts",
+            "collection": "dining",
             "title": ""
           }
         },
