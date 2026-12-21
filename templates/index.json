@@ -14,7 +14,7 @@
       "settings": {
         "image": "shopify://shop_images/Mask_Group.png",
         "mobile_image": "shopify://shop_images/image_16.png",
-        "height": "medium",
+        "height": "compact",
         "subheading": "New Arrival",
         "heading": "Discover Our New Collection",
         "heading_tag": "h1",

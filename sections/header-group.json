@@ -150,8 +150,9 @@
         "menu_font_size": 16,
         "sticky": true,
         "container_width": "centered",
-        "padding_top": 28,
-        "padding_bottom": 28
+        "icon_spacing": 24,
+        "padding_top": 18,
+        "padding_bottom": 18
       }
     }
   },

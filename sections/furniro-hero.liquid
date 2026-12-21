@@ -42,6 +42,7 @@
   #shopify-section-{{ section.id }} .furniro-hero {
     --hero-font-family: {{ font.family }}, {{ font.fallback_families }};
     --hero-heading-size: {{ section.settings.heading_size }}px;
+    --hero-heading-scale: {{ section.settings.heading_size | divided_by: 14.4 | round: 2 }}vw;
     --hero-box-width: {{ section.settings.box_width }}%;
     --hero-box-radius: {{ section.settings.box_radius }}px;
     --hero-box-bg: {{ section.settings.box_background }};
@@ -124,7 +125,7 @@
   /* Photo layer */
   .furniro-hero__media {
     position: relative;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 10;
     background: #f4f4f4;
   }
 
@@ -153,7 +154,7 @@
   .furniro-hero__box {
     width: 100%;
     min-width: 0;
-    padding: 32px 20px;
+    padding: 24px 20px;
     background: var(--hero-box-bg);
   }
 
@@ -168,9 +169,14 @@
 
   .furniro-hero__heading {
     margin: 4px 0 0;
+    /* The theme's h1/h2 rules set their own font, so set the section font here */
+    font-family: var(--hero-font-family);
+    font-style: normal;
     font-size: clamp(30px, 7vw, var(--hero-heading-size));
     font-weight: 700;
     line-height: 1.25;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--hero-heading);
     text-wrap: balance;
     overflow-wrap: anywhere;
@@ -197,8 +203,8 @@
     align-items: center;
     justify-content: center;
     min-width: 180px;
-    min-height: 56px;
-    margin-block-start: 28px;
+    min-height: 50px;
+    margin-block-start: 20px;
     padding-inline: 24px;
     background: var(--hero-button-bg);
     color: var(--hero-button-text);
@@ -255,8 +261,17 @@
       min-height: 500px;
     }
 
+    /* Grows on wide screens so the photo is not cropped too much */
+    .furniro-hero--height-compact .furniro-hero__media {
+      min-height: clamp(560px, 34vw, 716px);
+    }
+
     .furniro-hero--height-medium .furniro-hero__media {
       min-height: 716px;
+    }
+
+    .furniro-hero__heading {
+      font-size: clamp(32px, 5.5vw, var(--hero-heading-size));
     }
 
     .furniro-hero--height-large .furniro-hero__media {
@@ -319,11 +334,36 @@
       padding: 64px 58px;
     }
 
+    /* Full size from 1440px up, scaled down on smaller screens */
+    .furniro-hero__heading {
+      font-size: clamp(32px, var(--hero-heading-scale), var(--hero-heading-size));
+    }
+
     .furniro-hero__box,
     .furniro-hero--mobile-over .furniro-hero__box {
       width: max(var(--hero-box-width), 480px);
       max-width: 643px;
       padding: 62px 76px 37px 41px;
+    }
+  }
+
+  /* Short heights need a shorter box, or the box itself sets the height */
+  @media screen and (min-width: 750px) {
+    .furniro-hero--height-small .furniro-hero__inner,
+    .furniro-hero--height-compact .furniro-hero__inner {
+      padding-block: 32px;
+    }
+
+    .furniro-hero--height-small .furniro-hero__box,
+    .furniro-hero--height-compact .furniro-hero__box {
+      padding-block: 36px 32px;
+    }
+
+    .furniro-hero--height-small .furniro-hero__button,
+    .furniro-hero--height-compact .furniro-hero__button {
+      width: 190px;
+      min-height: 56px;
+      margin-block-start: 28px;
     }
   }
 
@@ -361,6 +401,7 @@
       "label": "Height",
       "options": [
         { "value": "small", "label": "Small (500px)" },
+        { "value": "compact", "label": "Compact (560-716px)" },
         { "value": "medium", "label": "Medium (716px)" },
         { "value": "large", "label": "Full screen" }
       ],

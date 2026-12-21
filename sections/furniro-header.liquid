@@ -53,6 +53,7 @@
     --furniro-logo-width: {{ section.settings.logo_width }}px;
     --furniro-padding-start: {{ section.settings.padding_top }}px;
     --furniro-padding-end: {{ section.settings.padding_bottom }}px;
+    --furniro-icon-gap: {{ section.settings.icon_spacing }}px;
     --furniro-logo-font-family: {{ logo_font.family }}, {{ logo_font.fallback_families }};
     --furniro-logo-font-weight: {{ logo_font.weight }};
     --furniro-logo-font-style: {{ logo_font.style }};
@@ -281,7 +282,7 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 12px clamp(24px, 5vw, 75px);
+    gap: 12px clamp(20px, 2vw, 40px);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -413,7 +414,8 @@
   /* Desktop (990px+): [logo] [menu centered] [icons] */
   @media screen and (min-width: 990px) {
     .furniro-header__inner {
-      grid-template-columns: auto minmax(0, 1fr) auto;
+      /* Equal side columns keep the menu in the true center */
+      grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
       gap: 32px;
       padding-inline: 54px;
     }
@@ -431,12 +433,9 @@
     }
 
     .furniro-header__icons {
-      gap: clamp(20px, 3vw, 45px);
-    }
-
-    .furniro-header__icon {
-      width: 28px;
-      height: 28px;
+      grid-column: -2 / -1;
+      justify-self: end;
+      gap: var(--furniro-icon-gap);
     }
 
     .furniro-header__icon--desktop {
@@ -515,6 +514,16 @@
       "visible_if": "{{ section.settings.show_wishlist }}"
     },
     { "type": "checkbox", "id": "show_cart_count", "label": "Show cart count", "default": true },
+    {
+      "type": "range",
+      "id": "icon_spacing",
+      "label": "Icon spacing (desktop)",
+      "min": 8,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
 
     { "type": "header", "content": "Colors" },
     { "type": "color", "id": "background_color", "label": "Background", "default": "#FFFFFF" },
