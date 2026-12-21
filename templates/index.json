@@ -43,19 +43,22 @@
         "category_dining": {
           "type": "category",
           "settings": {
-            "collection": "dining"
+            "collection": "mens-t-shirts",
+            "title": ""
           }
         },
         "category_living": {
           "type": "category",
           "settings": {
-            "collection": "living"
+            "collection": "living",
+            "title": ""
           }
         },
         "category_bedroom": {
           "type": "category",
           "settings": {
-            "collection": "bedroom"
+            "collection": "bedroom",
+            "title": ""
           }
         }
       },
