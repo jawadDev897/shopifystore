@@ -172,7 +172,7 @@
         "button_link": "/collections/all",
         "show_arrows": true,
         "show_dots": true,
-        "autoplay": true,
+        "autoplay": false,
         "autoplay_speed": 5,
         "slider_label": "Rooms inspiration",
         "container_width": "centered",
