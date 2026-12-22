@@ -1,0 +1,584 @@
+{% comment %}
+  Section contract.
+  Furniro gallery: "Share your setup with #FurniroFurniture" and a photo collage.
+  Each "Photo" block is one photo; each photo is rendered by the furniro-gallery-item snippet.
+  Desktop (990px+): the design's collage when there are exactly 9 photos, otherwise masonry columns.
+  Tablet: 3 masonry columns. Mobile: 2 masonry columns or a swipe slider (merchant setting).
+  No JavaScript.
+
+  Collage (design sizes at 1440px, 16px gaps):
+    left group (741px)          center (295px)   right group (731px)
+    top row:    1  2                                top row:    6  7
+    bottom row: 3  4               5                bottom row: 8  9
+  Photo widths are shares of their row, so the collage scales with the screen and keeps its shape.
+  @example
+  Theme editor -> Home page -> Add section -> Furniro gallery
+{% endcomment %}
+
+{%- liquid
+  assign font = section.settings.font
+  assign font_semibold = font | font_modify: 'weight', '600'
+  assign font_bold = font | font_modify: 'weight', '700'
+
+  assign photo_count = section.blocks.size
+  assign has_header = false
+  if section.settings.subheading != blank or section.settings.heading != blank
+    assign has_header = true
+  endif
+
+  # The collage has 9 fixed places; any other number of photos uses masonry
+  assign layout = section.settings.desktop_layout
+  if photo_count != 9
+    assign layout = 'masonry'
+  endif
+
+  assign bleed = false
+  if layout == 'collage' and section.settings.bleed
+    assign bleed = true
+  endif
+
+  assign link_label = section.settings.heading | default: section.settings.subheading | strip_html
+-%}
+
+{%- if has_header or photo_count > 0 -%}
+  {% style %}
+    {{ font | font_face: font_display: 'swap' }}
+    {%- if font_semibold -%}{{ font_semibold | font_face: font_display: 'swap' }}{%- endif -%}
+    {%- if font_bold -%}{{ font_bold | font_face: font_display: 'swap' }}{%- endif -%}
+
+    #shopify-section-{{ section.id }} .furniro-gallery {
+      --gallery-font-family: {{ font.family }}, {{ font.fallback_families }};
+      --gallery-heading-size: {{ section.settings.heading_size }}px;
+      /* Heading size as a share of a 1440px screen, so it scales with the collage */
+      --gallery-heading-scale: {{ section.settings.heading_size | times: 100.0 | divided_by: 1440 }}vw;
+      --gallery-gap: {{ section.settings.gap }}px;
+      --gallery-edge-space: {{ section.settings.edge_space }}px;
+      --gallery-radius: {{ section.settings.radius }}px;
+      --gallery-bg: {{ section.settings.background_color }};
+      --gallery-subheading: {{ section.settings.subheading_color }};
+      --gallery-heading: {{ section.settings.heading_color }};
+      --gallery-padding-start: {{ section.settings.padding_top }}px;
+      --gallery-padding-end: {{ section.settings.padding_bottom }}px;
+    }
+  {% endstyle %}
+
+  <section
+    class="furniro-gallery furniro-gallery--{{ layout }}{% if bleed %} furniro-gallery--bleed{% endif %} furniro-gallery--mobile-{{ section.settings.mobile_layout }}"
+    {% if section.settings.heading != blank %}
+      aria-labelledby="FurniroGalleryHeading-{{ section.id }}"
+    {% endif %}
+  >
+    {%- if has_header -%}
+      <div class="furniro-gallery__header">
+        {%- if section.settings.subheading != blank -%}
+          <p class="furniro-gallery__subheading">{{ section.settings.subheading | escape }}</p>
+        {%- endif -%}
+
+        {%- if section.settings.heading != blank -%}
+          <h2 id="FurniroGalleryHeading-{{ section.id }}" class="furniro-gallery__heading">
+            {%- if section.settings.heading_link != blank -%}
+              <a href="{{ section.settings.heading_link }}">{{ section.settings.heading | escape }}</a>
+            {%- else -%}
+              {{- section.settings.heading | escape -}}
+            {%- endif -%}
+          </h2>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if photo_count > 0 -%}
+      <div class="furniro-gallery__body">
+        <div class="furniro-gallery__photos">
+          {%- if layout == 'collage' -%}
+            <div class="furniro-gallery__group" style="--grow: 741; --row: 725;">
+              <div class="furniro-gallery__row furniro-gallery__row--top">
+                {%- for i in (0..1) -%}
+                  {%- assign block = section.blocks[i] -%}
+                  {% render 'furniro-gallery-item', block: block, slot: i, layout: layout, mobile_layout: section.settings.mobile_layout, link_label: link_label %}
+                {%- endfor -%}
+              </div>
+              <div class="furniro-gallery__row furniro-gallery__row--bottom">
+                {%- for i in (2..3) -%}
+                  {%- assign block = section.blocks[i] -%}
+                  {% render 'furniro-gallery-item', block: block, slot: i, layout: layout, mobile_layout: section.settings.mobile_layout, link_label: link_label %}
+                {%- endfor -%}
+              </div>
+            </div>
+            <div class="furniro-gallery__group furniro-gallery__group--center" style="--grow: 295;">
+              {%- assign block = section.blocks[4] -%}
+              {% render 'furniro-gallery-item', block: block, slot: 4, layout: layout, mobile_layout: section.settings.mobile_layout, link_label: link_label %}
+            </div>
+            <div class="furniro-gallery__group" style="--grow: 731; --row: 715;">
+              <div class="furniro-gallery__row furniro-gallery__row--top">
+                {%- for i in (5..6) -%}
+                  {%- assign block = section.blocks[i] -%}
+                  {% render 'furniro-gallery-item', block: block, slot: i, layout: layout, mobile_layout: section.settings.mobile_layout, link_label: link_label %}
+                {%- endfor -%}
+              </div>
+              <div class="furniro-gallery__row furniro-gallery__row--bottom">
+                {%- for i in (7..8) -%}
+                  {%- assign block = section.blocks[i] -%}
+                  {% render 'furniro-gallery-item', block: block, slot: i, layout: layout, mobile_layout: section.settings.mobile_layout, link_label: link_label %}
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- else -%}
+            {%- for block in section.blocks -%}
+              {%- assign slot = forloop.index0 | modulo: 9 -%}
+              {% render 'furniro-gallery-item', block: block, slot: slot, layout: layout, mobile_layout: section.settings.mobile_layout, index: forloop.index, link_label: link_label %}
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .furniro-gallery {
+    /* Same scale as the theme: 70% below 990px */
+    padding-block: calc(var(--gallery-padding-start) * 0.7) calc(var(--gallery-padding-end) * 0.7);
+    background: var(--gallery-bg);
+    font-family: var(--gallery-font-family);
+    /* The collage runs past the screen edges; cut it there */
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .furniro-gallery__header,
+  .furniro-gallery__body {
+    /* Store-wide side space and page width: assets/furniro-layout.css */
+    max-width: var(--furniro-page-width, 1440px);
+    margin-inline: auto;
+    padding-inline: var(--furniro-page-padding, 16px);
+  }
+
+  .furniro-gallery__header {
+    text-align: center;
+  }
+
+  .furniro-gallery__subheading {
+    margin: 0;
+    font-size: clamp(16px, 4.5vw, 20px);
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--gallery-subheading);
+  }
+
+  .furniro-gallery__heading {
+    margin: 0;
+    /* The theme's h2 rules set their own font, so set the section font here */
+    font-family: var(--gallery-font-family);
+    font-style: normal;
+    font-size: clamp(26px, 7vw, var(--gallery-heading-size));
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--gallery-heading);
+    overflow-wrap: anywhere;
+  }
+
+  .furniro-gallery__subheading + .furniro-gallery__heading {
+    margin-block-start: 8px;
+  }
+
+  .furniro-gallery__heading a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .furniro-gallery__heading a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .furniro-gallery__heading a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .furniro-gallery__header + .furniro-gallery__body {
+    margin-block-start: 24px;
+  }
+
+  /* ---------- Photos: masonry columns by default ---------- */
+
+  .furniro-gallery__photos {
+    --gap: min(var(--gallery-gap), 12px);
+
+    columns: 2;
+    column-gap: var(--gap);
+  }
+
+  /* Collage wrappers only matter on desktop; elsewhere the photos flow as one list */
+  .furniro-gallery__group,
+  .furniro-gallery__row {
+    display: contents;
+  }
+
+  .furniro-gallery__item {
+    position: relative;
+    overflow: hidden;
+    margin: 0 0 var(--gap);
+    break-inside: avoid;
+    aspect-ratio: var(--image-ratio);
+    border-radius: var(--gallery-radius);
+    background: rgb(0 0 0 / 0.04);
+  }
+
+  .furniro-gallery__link {
+    display: block;
+    height: 100%;
+  }
+
+  .furniro-gallery__link:focus-visible {
+    outline: 2px solid var(--gallery-heading);
+    /* Inside the photo, because the photo cuts off anything outside it */
+    outline-offset: -2px;
+  }
+
+  .furniro-gallery__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .furniro-gallery__link .furniro-gallery__image {
+      transition: transform 0.5s ease;
+    }
+
+    .furniro-gallery__link:hover .furniro-gallery__image {
+      transform: scale(1.04);
+    }
+  }
+
+  /* Mobile slider: one row of same-size photos, swiped sideways */
+  @media screen and (max-width: 749px) {
+    .furniro-gallery--mobile-slider .furniro-gallery__photos {
+      display: flex;
+      gap: var(--gap);
+      columns: auto;
+      margin-inline: calc(var(--furniro-page-padding, 16px) * -1);
+      padding-inline: var(--furniro-page-padding, 16px);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-padding-inline: var(--furniro-page-padding, 16px);
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    /* Same height for all, each photo keeps its own shape (very wide ones are cropped) */
+    .furniro-gallery--mobile-slider .furniro-gallery__item {
+      flex: none;
+      height: min(300px, 75vw);
+      max-width: 80vw;
+      margin: 0;
+      scroll-snap-align: start;
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .furniro-gallery__photos {
+      --gap: min(var(--gallery-gap), 16px);
+
+      columns: 3;
+    }
+
+    .furniro-gallery__header + .furniro-gallery__body {
+      margin-block-start: 32px;
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .furniro-gallery {
+      padding-block: var(--gallery-padding-start) var(--gallery-padding-end);
+    }
+
+    .furniro-gallery__photos {
+      --gap: var(--gallery-gap);
+
+      columns: 4;
+    }
+
+    /* ---------- Collage ---------- */
+
+    .furniro-gallery--collage .furniro-gallery__photos {
+      display: flex;
+      align-items: center;
+      gap: var(--gap);
+      columns: auto;
+    }
+
+    .furniro-gallery--collage .furniro-gallery__group {
+      display: flex;
+      flex: var(--grow) 1 0;
+      flex-direction: column;
+      gap: var(--gap);
+      min-width: 0;
+    }
+
+    /* Top rows line up at the bottom, bottom rows at the top, like the design */
+    .furniro-gallery--collage .furniro-gallery__row {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--gap);
+    }
+
+    .furniro-gallery--collage .furniro-gallery__row--bottom {
+      align-items: flex-start;
+    }
+
+    .furniro-gallery--collage .furniro-gallery__item {
+      flex: none;
+      width: calc((100% - var(--gap)) * var(--w) / var(--row));
+      margin: 0;
+      aspect-ratio: var(--slot-ratio);
+    }
+
+    .furniro-gallery--collage .furniro-gallery__group--center .furniro-gallery__item {
+      width: 100%;
+    }
+
+    /* The center photo sits 8.5px (of 1799) above the middle, like the design.
+       A percent margin is a share of the collage's width, so it scales with it. */
+    .furniro-gallery--collage .furniro-gallery__group--center {
+      margin-block-end: calc(100% * 17 / 1799);
+    }
+
+    /*
+      Edge photos run off the screen, exactly like the design (1440px wide):
+      the collage is 1799px wide, starts 196px left of the screen and ends 163px past it,
+      and its side photos start beside the heading (59px below the subheading's top).
+      Every number is a share of the collage width, so it scales with the screen.
+    */
+    .furniro-gallery--bleed {
+      position: relative;
+    }
+
+    .furniro-gallery--bleed .furniro-gallery__header {
+      position: absolute;
+      inset-inline: 0;
+      top: var(--gallery-padding-start);
+      z-index: 1;
+      /* Clicks pass through to the photos, except on the text itself */
+      pointer-events: none;
+    }
+
+    .furniro-gallery--bleed .furniro-gallery__header > * {
+      pointer-events: auto;
+    }
+
+    /* The text shrinks with the collage, so it never runs into the photos beside it */
+    .furniro-gallery--bleed .furniro-gallery__subheading {
+      font-size: clamp(14px, 1.389vw, 20px);
+    }
+
+    .furniro-gallery--bleed .furniro-gallery__heading {
+      font-size: clamp(24px, var(--gallery-heading-scale), var(--gallery-heading-size));
+    }
+
+    .furniro-gallery--bleed .furniro-gallery__subheading + .furniro-gallery__heading {
+      margin-block-start: clamp(4px, 0.556vw, 8px);
+    }
+
+    /* The edge photos are cut a few px before the screen edge (the "Side space" setting) */
+    .furniro-gallery--bleed .furniro-gallery__body {
+      max-width: none;
+      margin-block-start: 0;
+      margin-inline: var(--gallery-edge-space);
+      padding-inline: 0;
+      overflow: hidden;
+      overflow: clip;
+    }
+
+    .furniro-gallery--bleed .furniro-gallery__photos {
+      /* 124.93% of the full section width, so the photos sit exactly where the design has them,
+         whatever the side space is. No upper limit: every screen matches the design. */
+      --collage-width: calc((100% + 2 * var(--gallery-edge-space)) * 1.2493);
+
+      width: var(--collage-width);
+      /* Centered, then 16.5px (of 1799) further left, like the design */
+      margin-inline-start: calc((100% - var(--collage-width)) / 2 - var(--collage-width) * 16.5 / 1799);
+      /* Percent margins follow the width, so this space scales too */
+      margin-block-start: calc(var(--collage-width) * 59 / 1799);
+    }
+
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Furniro gallery",
+  "class": "furniro-gallery-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "max_blocks": 12,
+  "settings": [
+    { "type": "header", "content": "Content" },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Share your setup with"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Keep it short: on desktop the collage photos sit beside it.",
+      "default": "#FurniroFurniture"
+    },
+    {
+      "type": "url",
+      "id": "heading_link",
+      "label": "Heading link",
+      "info": "Optional, for example your Instagram hashtag page."
+    },
+
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select",
+      "id": "desktop_layout",
+      "label": "Desktop layout",
+      "info": "Collage needs exactly 9 photos. With any other number, masonry is used.",
+      "options": [
+        { "value": "collage", "label": "Collage" },
+        { "value": "masonry", "label": "Masonry" }
+      ],
+      "default": "collage"
+    },
+    {
+      "type": "checkbox",
+      "id": "bleed",
+      "label": "Run edge photos off the screen",
+      "info": "On matches the design: the edge photos are cut near the screen edges. Off keeps the whole collage inside the page, with the same side space as the header.",
+      "default": true,
+      "visible_if": "{{ section.settings.desktop_layout == 'collage' }}"
+    },
+    {
+      "type": "range",
+      "id": "edge_space",
+      "label": "Side space",
+      "info": "Space between the screen edge and the cut photos.",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 4,
+      "visible_if": "{{ section.settings.desktop_layout == 'collage' and section.settings.bleed }}"
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Mobile layout",
+      "options": [
+        { "value": "columns", "label": "2 columns" },
+        { "value": "slider", "label": "Slider" }
+      ],
+      "default": "columns"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Space between photos",
+      "info": "Smaller screens limit the space.",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "radius",
+      "label": "Photo corner radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "subheading_color", "label": "Subheading", "default": "#616161" },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "#3A3A3A" },
+
+    { "type": "header", "content": "Typography" },
+    { "type": "font_picker", "id": "font", "label": "Font", "default": "poppins_n4" },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size (desktop)",
+      "min": 24,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    },
+
+    { "type": "header", "content": "Spacing" },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "info": "Keep 0: the next section adds its own space on top.",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "photo",
+      "name": "Photo",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Set a focal point in Content > Files to choose which part stays visible when the photo is cropped."
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "info": "Optional, for example a product or an Instagram post."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Furniro gallery",
+      "blocks": [
+        { "type": "photo" },
+        { "type": "photo" },
+        { "type": "photo" },
+        { "type": "photo" },
+        { "type": "photo" },
+        { "type": "photo" },
+        { "type": "photo" },
+        { "type": "photo" },
+        { "type": "photo" }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,95 @@
+{% doc %}
+  One photo of the Furniro gallery section.
+  Each of the 9 collage slots has a size from the design (1440px wide), so the
+  collage keeps its shape on every screen. In the masonry layout the photo
+  keeps its own shape instead.
+
+  @param {object} block - The "photo" block
+  @param {number} slot - Collage slot, 0 to 8 (masonry repeats the slots)
+  @param {string} layout - 'collage' or 'masonry'
+  @param {string} mobile_layout - 'columns' (2 columns) or 'slider' (one row, every photo 300px tall)
+  @param {number} [index] - Position of the photo, counted from 1. Defaults to slot + 1
+  @param {string} [link_label] - Link name for screen readers when the image has no alt text
+
+  @example
+  {% render 'furniro-gallery-item', block: block, slot: 0, layout: 'collage', mobile_layout: 'columns' %}
+{% enddoc %}
+
+{%- liquid
+  # Design slot sizes at 1440px, in collage order
+  assign slot_widths = '274,451,381,344,295,290,425,178,258' | split: ','
+  assign slot_heights = '382,311,323,242,392,348,433,242,196' | split: ','
+  assign width = slot_widths[slot]
+  assign height = slot_heights[slot]
+  assign slot_ratio = width | append: ' / ' | append: height
+
+  if layout == 'collage'
+    assign desktop_size = width | times: 100.0 | divided_by: 1440 | round: 1 | append: 'vw'
+  else
+    assign desktop_size = '25vw'
+  endif
+  assign slot_number = slot | plus: 1
+  assign position = index | default: slot_number
+
+  assign image = block.settings.image
+  assign link = block.settings.link
+
+  if image
+    assign image_ratio = image.aspect_ratio
+  else
+    assign image_ratio = width | times: 1.0 | divided_by: height
+  endif
+
+  # Phones: half the screen in 2 columns; in the slider the photo is 300px tall and as wide as its shape
+  if mobile_layout == 'slider'
+    assign mobile_size = image_ratio | times: 300 | ceil | append: 'px'
+  else
+    assign mobile_size = '50vw'
+  endif
+  assign sizes = '(min-width: 990px) ' | append: desktop_size | append: ', (min-width: 750px) 34vw, ' | append: mobile_size
+
+  assign needs_label = false
+  if link != blank
+    if image == blank or image.alt == blank
+      assign needs_label = true
+    endif
+  endif
+
+  assign label = link_label | default: 'Photo' | append: ' ' | append: position
+  assign placeholder_name = position | modulo: 2 | plus: 1 | prepend: 'lifestyle-'
+-%}
+
+<div
+  class="furniro-gallery__item"
+  style="--w: {{ width }}; --slot-ratio: {{ slot_ratio }}; --image-ratio: {{ image_ratio }};"
+  {{ block.shopify_attributes }}
+>
+  {%- if link != blank -%}
+    <a
+      class="furniro-gallery__link"
+      href="{{ link }}"
+      {% if needs_label %}
+        aria-label="{{ label | escape }}"
+      {% endif %}
+    >
+  {%- endif -%}
+
+  {%- if image -%}
+    {%- comment -%} image_tag adds the focal point set in Content > Files as object-position {%- endcomment -%}
+    {{
+      image
+      | image_url: width: 1200
+      | image_tag:
+        widths: '240, 360, 480, 640, 800, 1000, 1200',
+        sizes: sizes,
+        loading: 'lazy',
+        class: 'furniro-gallery__image'
+    }}
+  {%- else -%}
+    {{ placeholder_name | placeholder_svg_tag: 'furniro-gallery__image furniro-gallery__image--placeholder' }}
+  {%- endif -%}
+
+  {%- if link != blank -%}
+    </a>
+  {%- endif -%}
+</div>

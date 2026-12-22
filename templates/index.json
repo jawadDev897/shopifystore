@@ -196,6 +196,94 @@
         "padding_bottom": 44
       }
     },
+    "furniro_gallery": {
+      "type": "furniro-gallery",
+      "blocks": {
+        "photo_1": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/gallery-1-shelf.jpg"
+          }
+        },
+        "photo_2": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/gallery-2-desk.jpg"
+          }
+        },
+        "photo_3": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/gallery-3-armchair.jpg"
+          }
+        },
+        "photo_4": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/gallery-4-stools.jpg"
+          }
+        },
+        "photo_5": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/gallery-5-dining.jpg"
+          }
+        },
+        "photo_6": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/gallery-6-bedroom.jpg"
+          }
+        },
+        "photo_7": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/gallery-7-brick.jpg"
+          }
+        },
+        "photo_8": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/gallery-8-frame.jpg"
+          }
+        },
+        "photo_9": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/gallery-9-kitchen.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "photo_1",
+        "photo_2",
+        "photo_3",
+        "photo_4",
+        "photo_5",
+        "photo_6",
+        "photo_7",
+        "photo_8",
+        "photo_9"
+      ],
+      "settings": {
+        "subheading": "Share your setup with",
+        "heading": "#FurniroFurniture",
+        "heading_link": "",
+        "desktop_layout": "collage",
+        "bleed": true,
+        "edge_space": 4,
+        "mobile_layout": "columns",
+        "gap": 16,
+        "radius": 0,
+        "background_color": "#ffffff",
+        "subheading_color": "#616161",
+        "heading_color": "#3a3a3a",
+        "font": "poppins_n4",
+        "heading_size": 40,
+        "padding_top": 56,
+        "padding_bottom": 0
+      }
+    },
     "slideshow_interior": {
       "type": "slideshow",
       "blocks": {
@@ -1149,6 +1237,7 @@
     "furniro_categories",
     "furniro_products",
     "furniro_inspiration",
+    "furniro_gallery",
     "slideshow_interior",
     "concepts_features",
     "hero_jVaWmY",
