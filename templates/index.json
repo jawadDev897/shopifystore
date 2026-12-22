@@ -129,6 +129,7 @@
         "room_bedroom": {
           "type": "room",
           "settings": {
+            "image": "shopify://shop_images/1-bed-room.jpg",
             "category": "Bed Room",
             "title": "Inner Peace",
             "link": "/collections/bedroom"
@@ -137,6 +138,7 @@
         "room_dining": {
           "type": "room",
           "settings": {
+            "image": "shopify://shop_images/2-dining-room.jpg",
             "category": "Dining Room",
             "title": "Family Time",
             "link": "/collections/dining"
@@ -145,6 +147,7 @@
         "room_living": {
           "type": "room",
           "settings": {
+            "image": "shopify://shop_images/3-living-room.jpg",
             "category": "Living Room",
             "title": "Cozy Comfort",
             "link": "/collections/living"
@@ -153,6 +156,7 @@
         "room_work_space": {
           "type": "room",
           "settings": {
+            "image": "shopify://shop_images/4-work-space.jpg",
             "category": "Work Space",
             "title": "Focus Mode",
             "link": "/collections/all"
@@ -172,7 +176,7 @@
         "button_link": "/collections/all",
         "show_arrows": true,
         "show_dots": true,
-        "autoplay": false,
+        "autoplay": true,
         "autoplay_speed": 5,
         "slider_label": "Rooms inspiration",
         "container_width": "centered",
