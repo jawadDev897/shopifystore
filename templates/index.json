@@ -290,7 +290,7 @@
         "font": "poppins_n4",
         "heading_size": 40,
         "padding_top": 56,
-        "padding_bottom": 0
+        "padding_bottom": 56
       }
     },
     "slideshow_interior": {
