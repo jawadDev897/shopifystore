@@ -282,7 +282,7 @@
         "bleed": true,
         "edge_space": 4,
         "mobile_layout": "slider",
-        "gap": 16,
+        "gap": 10,
         "radius": 0,
         "background_color": "#ffffff",
         "subheading_color": "#616161",
