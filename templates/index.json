@@ -123,6 +123,75 @@
         "padding_bottom": 0
       }
     },
+    "furniro_inspiration": {
+      "type": "furniro-inspiration",
+      "blocks": {
+        "room_bedroom": {
+          "type": "room",
+          "settings": {
+            "category": "Bed Room",
+            "title": "Inner Peace",
+            "link": "/collections/bedroom"
+          }
+        },
+        "room_dining": {
+          "type": "room",
+          "settings": {
+            "category": "Dining Room",
+            "title": "Family Time",
+            "link": "/collections/dining"
+          }
+        },
+        "room_living": {
+          "type": "room",
+          "settings": {
+            "category": "Living Room",
+            "title": "Cozy Comfort",
+            "link": "/collections/living"
+          }
+        },
+        "room_work_space": {
+          "type": "room",
+          "settings": {
+            "category": "Work Space",
+            "title": "Focus Mode",
+            "link": "/collections/all"
+          }
+        }
+      },
+      "block_order": [
+        "room_bedroom",
+        "room_dining",
+        "room_living",
+        "room_work_space"
+      ],
+      "settings": {
+        "heading": "50+ Beautiful rooms inspiration",
+        "text": "Our designer already made a lot of beautiful prototypes of rooms that inspire you",
+        "button_label": "Explore More",
+        "button_link": "/collections/all",
+        "show_arrows": true,
+        "show_dots": true,
+        "autoplay": false,
+        "autoplay_speed": 5,
+        "slider_label": "Rooms inspiration",
+        "container_width": "centered",
+        "mobile_text_align": "left",
+        "card_radius": 0,
+        "background_color": "#fcf8f3",
+        "heading_color": "#3a3a3a",
+        "text_color": "#616161",
+        "accent_color": "#b88e2f",
+        "button_text_color": "#ffffff",
+        "info_background": "#ffffff",
+        "dot_color": "#d8d8d8",
+        "font": "poppins_n4",
+        "heading_size": 40,
+        "margin_top": 56,
+        "padding_top": 44,
+        "padding_bottom": 44
+      }
+    },
     "slideshow_interior": {
       "type": "slideshow",
       "blocks": {
@@ -1075,6 +1144,7 @@
     "furniro_hero",
     "furniro_categories",
     "furniro_products",
+    "furniro_inspiration",
     "slideshow_interior",
     "concepts_features",
     "hero_jVaWmY",

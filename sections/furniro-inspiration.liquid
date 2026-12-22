@@ -1,0 +1,841 @@
+{% comment %}
+  Section contract.
+  Furniro rooms inspiration: text and a button on one side, a slider of room cards on the other.
+  Each "Room" block is one card. The active card is larger and shows its number, category and title.
+  Desktop (990px+): text on the left, slider runs to the right edge of the screen.
+  Tablet and mobile: text on top, slider below; customers swipe between cards.
+  The slider script (assets/furniro-inspiration.js) loads only when there are 2 or more rooms.
+  @example
+  Theme editor -> Home page -> Add section -> Furniro rooms inspiration
+{% endcomment %}
+
+{%- liquid
+  assign font = section.settings.font
+  assign font_medium = font | font_modify: 'weight', '500'
+  assign font_semibold = font | font_modify: 'weight', '600'
+  assign font_bold = font | font_modify: 'weight', '700'
+
+  assign room_count = section.blocks.size
+  assign has_content = false
+  if section.settings.heading != blank or section.settings.text != blank or section.settings.button_label != blank
+    assign has_content = true
+  endif
+
+  assign carousel_label = section.settings.heading | default: section.settings.slider_label
+  assign track_id = 'FurniroInspirationTrack-' | append: section.id
+
+  assign loading = 'lazy'
+  if section.index == 1
+    assign loading = 'eager'
+  endif
+
+  assign no_controls = false
+  unless section.settings.show_arrows or section.settings.show_dots
+    assign no_controls = true
+  endunless
+-%}
+
+{%- if room_count > 1 -%}
+  <script src="{{ 'furniro-inspiration.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{%- endif -%}
+
+{% style %}
+  {{ font | font_face: font_display: 'swap' }}
+  {%- if font_medium -%}{{ font_medium | font_face: font_display: 'swap' }}{%- endif -%}
+  {%- if font_semibold -%}{{ font_semibold | font_face: font_display: 'swap' }}{%- endif -%}
+  {%- if font_bold -%}{{ font_bold | font_face: font_display: 'swap' }}{%- endif -%}
+
+  #shopify-section-{{ section.id }} .furniro-inspiration {
+    --insp-font-family: {{ font.family }}, {{ font.fallback_families }};
+    --insp-heading-size: {{ section.settings.heading_size }}px;
+    --insp-radius: {{ section.settings.card_radius }}px;
+    --insp-bg: {{ section.settings.background_color }};
+    --insp-heading: {{ section.settings.heading_color }};
+    --insp-text: {{ section.settings.text_color }};
+    --insp-accent: {{ section.settings.accent_color }};
+    --insp-button-text: {{ section.settings.button_text_color }};
+    --insp-box-bg: {{ section.settings.info_background | color_modify: 'alpha', 0.72 }};
+    --insp-dot: {{ section.settings.dot_color }};
+    --insp-margin-start: {{ section.settings.margin_top }}px;
+    --insp-padding-start: {{ section.settings.padding_top }}px;
+    --insp-padding-end: {{ section.settings.padding_bottom }}px;
+  }
+{% endstyle %}
+
+<section
+  class="furniro-inspiration furniro-inspiration--{{ section.settings.container_width }} furniro-inspiration--text-{{ section.settings.mobile_text_align }}{% unless has_content %} furniro-inspiration--no-content{% endunless %}{% if no_controls %} furniro-inspiration--no-controls{% endif %}"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="FurniroInspirationHeading-{{ section.id }}"
+  {% endif %}
+>
+  <div class="furniro-inspiration__inner">
+    {%- if has_content -%}
+      <div class="furniro-inspiration__content">
+        {%- if section.settings.heading != blank -%}
+          <h2 id="FurniroInspirationHeading-{{ section.id }}" class="furniro-inspiration__heading">
+            {{- section.settings.heading | escape -}}
+          </h2>
+        {%- endif -%}
+
+        {%- if section.settings.text != blank -%}
+          <p class="furniro-inspiration__text">{{ section.settings.text | escape }}</p>
+        {%- endif -%}
+
+        {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+          <a class="furniro-inspiration__button" href="{{ section.settings.button_link }}">
+            {{- section.settings.button_label | escape -}}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if room_count > 0 -%}
+      <furniro-inspiration
+        class="furniro-inspiration__slider"
+        role="region"
+        aria-roledescription="{{ 'accessibility.slideshow' | t }}"
+        aria-label="{{ carousel_label | escape }}"
+        data-autoplay="{{ section.settings.autoplay }}"
+        data-speed="{{ section.settings.autoplay_speed }}"
+      >
+        <div class="furniro-inspiration__track" id="{{ track_id }}" data-track>
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign number = forloop.index
+              if forloop.index < 10
+                assign number = forloop.index | prepend: '0'
+              endif
+
+              assign category = block.settings.category | escape
+              assign title = block.settings.title | escape
+              assign link = block.settings.link
+              assign image = block.settings.image
+              assign image_alt = image.alt | default: block.settings.category | escape
+              assign placeholder_name = forloop.index | modulo: 2 | plus: 1 | prepend: 'lifestyle-'
+            -%}
+
+            <div
+              class="furniro-inspiration__slide{% if forloop.first %} is-active{% endif %}"
+              role="group"
+              aria-label="{{ 'accessibility.slide_status' | t: index: forloop.index, length: forloop.length }}"
+              data-slide
+              data-index="{{ forloop.index0 }}"
+              data-block-id="{{ block.id }}"
+              {{ block.shopify_attributes }}
+            >
+              {%- if image -%}
+                {{
+                  image
+                  | image_url: width: 1000
+                  | image_tag:
+                    widths: '320, 480, 640, 808, 1000',
+                    sizes: '(min-width: 1200px) 404px, (min-width: 750px) 340px, min(78vw, 320px)',
+                    loading: loading,
+                    alt: image_alt,
+                    class: 'furniro-inspiration__image'
+                }}
+              {%- else -%}
+                {{ placeholder_name | placeholder_svg_tag: 'furniro-inspiration__image furniro-inspiration__image--placeholder' }}
+              {%- endif -%}
+
+              {%- if link != blank -%}
+                {%- comment -%} Makes the whole active card clickable; the arrow link below is the one for keyboards and screen readers {%- endcomment -%}
+                <a class="furniro-inspiration__cover" href="{{ link }}" tabindex="-1" aria-hidden="true"></a>
+              {%- endif -%}
+
+              {%- if category != blank or title != blank or link != blank -%}
+                <div class="furniro-inspiration__info">
+                  {%- if category != blank or title != blank -%}
+                    <div class="furniro-inspiration__box">
+                      <p class="furniro-inspiration__meta">
+                        <span>{{ number }}</span>
+                        {%- if category != blank -%}
+                          <span class="furniro-inspiration__line" aria-hidden="true"></span>
+                          <span>{{ category }}</span>
+                        {%- endif -%}
+                      </p>
+                      {%- if title != blank -%}
+                        <h3 class="furniro-inspiration__title">{{ title }}</h3>
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+
+                  {%- if link != blank -%}
+                    <a class="furniro-inspiration__link" href="{{ link }}">
+                      <span class="visually-hidden">
+                        {{- category -}}
+                        {%- if category != blank and title != blank %}: {% endif -%}
+                        {{- title | default: carousel_label -}}
+                      </span>
+                      {{- 'icon-arrow.svg' | inline_asset_content -}}
+                    </a>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+
+        {%- if room_count > 1 -%}
+          {%- if section.settings.show_arrows -%}
+            <button
+              type="button"
+              class="furniro-inspiration__next"
+              aria-controls="{{ track_id }}"
+              aria-label="{{ 'accessibility.slideshow_next' | t }}"
+              data-next
+            >
+              {{- 'icon-chevron-right.svg' | inline_asset_content -}}
+            </button>
+          {%- endif -%}
+
+          {%- if section.settings.show_dots -%}
+            <div class="furniro-inspiration__dots">
+              {%- for block in section.blocks -%}
+                <button
+                  type="button"
+                  class="furniro-inspiration__dot"
+                  aria-controls="{{ track_id }}"
+                  aria-label="{{ 'accessibility.slide_status' | t: index: forloop.index, length: forloop.length }}"
+                  aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+                  data-dot
+                  data-index="{{ forloop.index0 }}"
+                ></button>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        {%- endif -%}
+      </furniro-inspiration>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .furniro-inspiration {
+    --insp-page-padding: 16px;
+    --insp-gap: 16px;
+
+    /* Card sizes follow the design: active 404 x 582, others 372 x 486 */
+    --insp-active-w: min(78vw, 320px);
+    --insp-w: calc(var(--insp-active-w) * 0.921);
+    --insp-active-h: calc(var(--insp-active-w) * 1.4406);
+    --insp-h: calc(var(--insp-w) * 1.3065);
+
+    /* Same scale as the theme: 70% below 990px */
+    margin-block-start: calc(var(--insp-margin-start) * 0.7);
+    padding-block: calc(var(--insp-padding-start) * 0.7) calc(var(--insp-padding-end) * 0.7);
+    background: var(--insp-bg);
+    font-family: var(--insp-font-family);
+    overflow: hidden;
+  }
+
+  .furniro-inspiration__inner {
+    padding-inline: var(--insp-page-padding);
+  }
+
+  /* ---------- Text side ---------- */
+
+  .furniro-inspiration__content {
+    max-width: 560px;
+  }
+
+  .furniro-inspiration--text-center .furniro-inspiration__content {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .furniro-inspiration__heading {
+    margin: 0;
+    /* The theme's h2 rules set their own font, so set the section font here */
+    font-family: var(--insp-font-family);
+    font-style: normal;
+    font-size: clamp(24px, 7vw, var(--insp-heading-size));
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--insp-heading);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .furniro-inspiration__text {
+    margin: 8px 0 0;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--insp-text);
+  }
+
+  .furniro-inspiration__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 176px;
+    min-height: 48px;
+    margin-block-start: 24px;
+    padding: 10px 24px;
+    background: var(--insp-accent);
+    color: var(--insp-button-text);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: filter 0.2s ease;
+  }
+
+  .furniro-inspiration__button:hover {
+    filter: brightness(0.9);
+  }
+
+  .furniro-inspiration__button:focus-visible,
+  .furniro-inspiration__link:focus-visible,
+  .furniro-inspiration__next:focus-visible,
+  .furniro-inspiration__dot:focus-visible {
+    outline: 2px solid var(--insp-accent);
+    outline-offset: 3px;
+  }
+
+  /* ---------- Slider ---------- */
+
+  .furniro-inspiration__slider {
+    position: relative;
+    display: block;
+    min-width: 0;
+    margin-block-start: 32px;
+    /* Runs to the right edge of the screen */
+    margin-inline-end: calc(var(--insp-page-padding) * -1);
+  }
+
+  .furniro-inspiration--no-content .furniro-inspiration__slider {
+    margin-block-start: 0;
+  }
+
+  .furniro-inspiration__track {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--insp-gap);
+    /* Block padding leaves room for the focus outline; the margin takes it back */
+    margin: -6px 0 -6px calc(var(--insp-page-padding) * -1);
+    padding: 6px 0 6px var(--insp-page-padding);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline-start: var(--insp-page-padding);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  /* Empty space after the last card, so every card can reach the start */
+  .furniro-inspiration__track::after {
+    content: '';
+    flex: 0 0 max(0px, calc(100% - var(--insp-active-w) - var(--insp-gap)));
+    align-self: stretch;
+  }
+
+  .furniro-inspiration__slide {
+    position: relative;
+    flex: 0 0 var(--insp-w);
+    height: var(--insp-h);
+    overflow: hidden;
+    border-radius: var(--insp-radius);
+    background: rgb(0 0 0 / 0.06);
+    scroll-snap-align: start;
+    cursor: pointer;
+    container-type: inline-size;
+    /* Width changes at once (so the slider can measure it), height grows smoothly */
+    transition: height 0.4s ease;
+  }
+
+  .furniro-inspiration__slide.is-active {
+    flex-basis: var(--insp-active-w);
+    height: var(--insp-active-h);
+    cursor: auto;
+  }
+
+  .furniro-inspiration__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .furniro-inspiration__image--placeholder {
+    background: rgb(0 0 0 / 0.04);
+  }
+
+  .furniro-inspiration__cover {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: none;
+  }
+
+  .is-active .furniro-inspiration__cover {
+    display: block;
+  }
+
+  /* Info box: only on the active card */
+  .furniro-inspiration__info {
+    position: absolute;
+    inset-inline-start: clamp(12px, 5.9cqi, 24px);
+    inset-block-end: clamp(12px, 5.9cqi, 24px);
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    max-width: calc(100% - 2 * clamp(12px, 5.9cqi, 24px));
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+
+  .is-active .furniro-inspiration__info {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0.15s;
+  }
+
+  .furniro-inspiration__box {
+    min-width: 0;
+    padding: clamp(14px, 7.9cqi, 32px);
+    background: var(--insp-box-bg);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  .furniro-inspiration__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: clamp(13px, 3.96cqi, 16px);
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--insp-text);
+  }
+
+  .furniro-inspiration__line {
+    flex: 0 0 27px;
+    height: 1px;
+    background: currentColor;
+  }
+
+  .furniro-inspiration__title {
+    margin: 8px 0 0;
+    font-family: var(--insp-font-family);
+    font-style: normal;
+    font-size: clamp(18px, 6.93cqi, 28px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--insp-heading);
+    overflow-wrap: anywhere;
+  }
+
+  .furniro-inspiration__link {
+    --icon-stroke-width: 1.5px;
+
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: clamp(40px, 11.9cqi, 48px);
+    aspect-ratio: 1;
+    background: var(--insp-accent);
+    color: var(--insp-button-text);
+    transition: filter 0.2s ease;
+  }
+
+  .furniro-inspiration__link:hover {
+    filter: brightness(0.9);
+  }
+
+  .furniro-inspiration__link svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Next arrow: on the right edge of the second card */
+  .furniro-inspiration__next {
+    --icon-stroke-width: 2px;
+
+    position: absolute;
+    top: calc(var(--insp-h) / 2 - 24px);
+    inset-inline-start: min(
+      calc(var(--insp-active-w) + var(--insp-gap) + var(--insp-w) - 24px),
+      calc(100% - 56px)
+    );
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--insp-accent);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.16);
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+
+  .furniro-inspiration__next:hover {
+    transform: scale(1.06);
+  }
+
+  .furniro-inspiration__next svg {
+    width: 9px;
+    height: 14px;
+  }
+
+  .furniro-inspiration__dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-block-start: 16px;
+  }
+
+  .furniro-inspiration--text-center .furniro-inspiration__dots {
+    justify-content: center;
+    padding-inline-end: var(--insp-page-padding);
+  }
+
+  /* 27px ring around an 11px dot; the ring shows on the active one */
+  .furniro-inspiration__dot {
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+
+  .furniro-inspiration__dot::before {
+    content: '';
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--insp-dot);
+  }
+
+  .furniro-inspiration__dot[aria-current='true'] {
+    border-color: var(--insp-accent);
+  }
+
+  .furniro-inspiration__dot[aria-current='true']::before {
+    background: var(--insp-accent);
+  }
+
+  /* Keyboard focus in a dark color, so it never looks like the gold active ring */
+  .furniro-inspiration__dot:focus-visible {
+    outline-color: var(--insp-heading);
+    outline-offset: 1px;
+  }
+
+  /* No arrows and no dots: a mouse needs the scrollbar */
+  @media (hover: hover) and (pointer: fine) {
+    .furniro-inspiration--no-controls .furniro-inspiration__track {
+      scrollbar-width: thin;
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .furniro-inspiration {
+      --insp-page-padding: 40px;
+      --insp-gap: 24px;
+      --insp-active-w: 340px;
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .furniro-inspiration {
+      --insp-page-padding: 58px;
+
+      margin-block-start: var(--insp-margin-start);
+      padding-block: var(--insp-padding-start) var(--insp-padding-end);
+    }
+
+    /* Text on the left, slider from the middle to the right edge */
+    .furniro-inspiration__inner {
+      display: grid;
+      grid-template-columns: minmax(0, clamp(260px, 30vw, 422px)) minmax(0, 1fr);
+      align-items: center;
+      column-gap: clamp(32px, 3vw, 42px);
+      padding-inline-end: 0;
+    }
+
+    .furniro-inspiration--centered .furniro-inspiration__inner {
+      /* Same left edge as the other centered sections (1236px wide) */
+      padding-inline-start: max(var(--insp-page-padding), calc((100% - 1236px) / 2));
+    }
+
+    .furniro-inspiration--no-content .furniro-inspiration__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .furniro-inspiration__content,
+    .furniro-inspiration--text-center .furniro-inspiration__content {
+      max-width: none;
+      margin-inline: 0;
+      text-align: start;
+    }
+
+    .furniro-inspiration__slider {
+      margin-block-start: 0;
+      margin-inline-end: 0;
+      min-height: var(--insp-active-h);
+    }
+
+    .furniro-inspiration__track {
+      margin-inline-start: 0;
+      padding-inline-start: 0;
+      scroll-padding-inline-start: 0;
+    }
+
+    /* Dots sit under the second card, in the space next to the taller active card */
+    .furniro-inspiration__dots,
+    .furniro-inspiration--text-center .furniro-inspiration__dots {
+      position: absolute;
+      top: calc(var(--insp-h) + (var(--insp-active-h) - var(--insp-h) - 27px) / 2);
+      inset-inline-start: calc(var(--insp-active-w) + var(--insp-gap));
+      justify-content: flex-start;
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+  @media screen and (min-width: 1200px) {
+    .furniro-inspiration {
+      --insp-active-w: 404px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .furniro-inspiration__slide,
+    .furniro-inspiration__info,
+    .furniro-inspiration__next,
+    .furniro-inspiration__button,
+    .furniro-inspiration__link {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Furniro inspiration",
+  "class": "furniro-inspiration-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "max_blocks": 8,
+  "settings": [
+    { "type": "header", "content": "Content" },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "50+ Beautiful rooms inspiration"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Our designer already made a lot of beautiful prototypes of rooms that inspire you"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button text",
+      "info": "Leave empty to hide the button.",
+      "default": "Explore More"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link",
+      "default": "/collections/all"
+    },
+
+    { "type": "header", "content": "Slider" },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show next arrow",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show dots",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Auto-rotate slides",
+      "info": "Stops while the customer points at or uses the slider. Off in the theme editor.",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Change slides every",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 5,
+      "visible_if": "{{ section.settings.autoplay }}"
+    },
+    {
+      "type": "text",
+      "id": "slider_label",
+      "label": "Slider name for screen readers",
+      "info": "Used when the heading is empty.",
+      "default": "Rooms inspiration"
+    },
+
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select",
+      "id": "container_width",
+      "label": "Section width",
+      "info": "Centered lines the text up with the other sections.",
+      "options": [
+        { "value": "centered", "label": "Centered" },
+        { "value": "full", "label": "Full width" }
+      ],
+      "default": "centered"
+    },
+    {
+      "type": "select",
+      "id": "mobile_text_align",
+      "label": "Text alignment (mobile and tablet)",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#FCF8F3" },
+    { "type": "color", "id": "heading_color", "label": "Heading and card title", "default": "#3A3A3A" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#616161" },
+    { "type": "color", "id": "accent_color", "label": "Buttons and active dot", "default": "#B88E2F" },
+    { "type": "color", "id": "button_text_color", "label": "Button text and arrow", "default": "#FFFFFF" },
+    {
+      "type": "color",
+      "id": "info_background",
+      "label": "Card info box",
+      "info": "Shown a little see-through.",
+      "default": "#FFFFFF"
+    },
+    { "type": "color", "id": "dot_color", "label": "Dots", "default": "#D8D8D8" },
+
+    { "type": "header", "content": "Typography" },
+    { "type": "font_picker", "id": "font", "label": "Font", "default": "poppins_n4" },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size (desktop)",
+      "min": 24,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    },
+
+    { "type": "header", "content": "Spacing" },
+    {
+      "type": "range",
+      "id": "margin_top",
+      "label": "Space above section",
+      "info": "Outside the background color. Matches the space between the other sections.",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 44
+    }
+  ],
+  "blocks": [
+    {
+      "type": "room",
+      "name": "Room",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Portrait photos work best (about 1000 x 1440 px)."
+        },
+        {
+          "type": "text",
+          "id": "category",
+          "label": "Category",
+          "default": "Bed Room"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Inner Peace"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "info": "Leave empty to hide the arrow button."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Furniro inspiration",
+      "blocks": [
+        { "type": "room", "settings": { "category": "Bed Room", "title": "Inner Peace" } },
+        { "type": "room", "settings": { "category": "Dining Room", "title": "Family Time" } },
+        { "type": "room", "settings": { "category": "Living Room", "title": "Cozy Comfort" } },
+        { "type": "room", "settings": { "category": "Work Space", "title": "Focus Mode" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
