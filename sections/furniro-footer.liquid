@@ -1,0 +1,613 @@
+{% comment %}
+  Section contract.
+  Furniro footer: brand and address, two menus ("Links" and "Help"), a newsletter form,
+  then a divider and the copyright line.
+  It lives in the footer group (schema "enabled_on"), so it shows on every page.
+  Desktop (990px+): 4 columns, like the design. Tablet (750px+): brand on its own row,
+  then 3 columns. Mobile: brand, the two menus side by side, then the newsletter.
+  The newsletter uses Shopify's customer form: subscribers are saved as customers
+  who accept email marketing, tagged "newsletter". No JavaScript.
+  @example
+  Theme editor -> Footer group -> Add section -> Furniro footer
+{% endcomment %}
+
+{%- liquid
+  assign font = section.settings.font
+  assign font_medium = font | font_modify: 'weight', '500'
+  assign brand_font = section.settings.brand_font
+  assign logo_width_2x = section.settings.logo_width | times: 2
+
+  assign links_menu = section.settings.links_menu
+  assign help_menu = section.settings.help_menu
+
+  assign links_heading = section.settings.links_heading | default: links_menu.title
+  assign help_heading = section.settings.help_heading | default: help_menu.title
+
+  assign brand_text = section.settings.brand_text | default: shop.name
+-%}
+
+{% style %}
+  {{ font | font_face: font_display: 'swap' }}
+  {%- if font_medium -%}{{ font_medium | font_face: font_display: 'swap' }}{%- endif -%}
+  {{ brand_font | font_face: font_display: 'swap' }}
+
+  #shopify-section-{{ section.id }} .furniro-footer {
+    --footer-font-family: {{ font.family }}, {{ font.fallback_families }};
+    --footer-font-style: {{ font.style }};
+    --footer-font-weight: {{ font.weight }};
+    --footer-font-weight-medium: {% if font_medium %}{{ font_medium.weight }}{% else %}{{ font.weight }}{% endif %};
+    --footer-brand-font-family: {{ brand_font.family }}, {{ brand_font.fallback_families }};
+    --footer-brand-font-weight: {{ brand_font.weight }};
+    --footer-brand-font-style: {{ brand_font.style }};
+    --footer-brand-size: {{ section.settings.brand_size }}px;
+    --footer-logo-width: {{ section.settings.logo_width }}px;
+    --footer-bg: {{ section.settings.background_color }};
+    --footer-text: {{ section.settings.text_color }};
+    --footer-muted: {{ section.settings.muted_color }};
+    --footer-accent: {{ section.settings.accent_color }};
+    --footer-divider: {{ section.settings.divider_color }};
+    --footer-link-gap: {{ section.settings.link_spacing }}px;
+    --footer-padding-start: {{ section.settings.padding_top }}px;
+    --footer-padding-end: {{ section.settings.padding_bottom }}px;
+  }
+{% endstyle %}
+
+<footer class="furniro-footer{% if section.settings.show_top_border %} furniro-footer--top-border{% endif %}">
+  <div class="furniro-footer__inner">
+    <div class="furniro-footer__columns">
+      {%- comment -%} Brand and address {%- endcomment -%}
+      <div class="furniro-footer__column furniro-footer__column--brand">
+        <a href="{{ routes.root_url }}" class="furniro-footer__brand">
+          {%- if section.settings.logo != blank -%}
+            {{
+              section.settings.logo
+              | image_url: width: logo_width_2x
+              | image_tag:
+                width: section.settings.logo_width,
+                alt: shop.name,
+                loading: 'lazy',
+                class: 'furniro-footer__logo'
+            }}
+          {%- else -%}
+            {{- brand_text | escape -}}
+          {%- endif -%}
+        </a>
+
+        {%- if section.settings.address != blank -%}
+          <div class="furniro-footer__address">{{ section.settings.address }}</div>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} Menus: links come from Online Store -> Navigation {%- endcomment -%}
+      {%- if links_menu.links.size > 0 -%}
+        <nav class="furniro-footer__column" aria-label="{{ links_heading | escape }}">
+          {%- if links_heading != blank -%}
+            <h2 class="furniro-footer__heading">{{ links_heading | escape }}</h2>
+          {%- endif -%}
+          <ul class="furniro-footer__menu" role="list">
+            {%- for link in links_menu.links -%}
+              <li>
+                <a
+                  href="{{ link.url }}"
+                  class="furniro-footer__link"
+                  {% if link.current %}
+                    aria-current="page"
+                  {% endif %}
+                >
+                  {{- link.title | escape -}}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
+
+      {%- if help_menu.links.size > 0 -%}
+        <nav class="furniro-footer__column" aria-label="{{ help_heading | escape }}">
+          {%- if help_heading != blank -%}
+            <h2 class="furniro-footer__heading">{{ help_heading | escape }}</h2>
+          {%- endif -%}
+          <ul class="furniro-footer__menu" role="list">
+            {%- for link in help_menu.links -%}
+              <li>
+                <a
+                  href="{{ link.url }}"
+                  class="furniro-footer__link"
+                  {% if link.current %}
+                    aria-current="page"
+                  {% endif %}
+                >
+                  {{- link.title | escape -}}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
+
+      {%- comment -%} Newsletter {%- endcomment -%}
+      {%- if section.settings.show_newsletter -%}
+        <div class="furniro-footer__column furniro-footer__column--newsletter">
+          {%- if section.settings.newsletter_heading != blank -%}
+            <h2 class="furniro-footer__heading">{{ section.settings.newsletter_heading | escape }}</h2>
+          {%- endif -%}
+
+          {%- form 'customer', id: 'FurniroFooterNewsletter', class: 'furniro-footer__form' -%}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <div class="furniro-footer__form-row">
+              <label for="FurniroFooterEmail-{{ section.id }}" class="visually-hidden">
+                {{- 'blocks.email_signup.label' | t -}}
+              </label>
+              <input
+                id="FurniroFooterEmail-{{ section.id }}"
+                class="furniro-footer__input"
+                type="email"
+                name="contact[email]"
+                autocorrect="off"
+                autocapitalize="off"
+                autocomplete="email"
+                placeholder="{{ section.settings.placeholder | escape }}"
+                required
+                {% if form.errors %}
+                  aria-invalid="true"
+                  aria-describedby="FurniroFooterError-{{ section.id }}"
+                {% elsif form.posted_successfully? %}
+                  aria-describedby="FurniroFooterSuccess-{{ section.id }}"
+                {% endif %}
+              >
+              <button type="submit" class="furniro-footer__submit">
+                {{- section.settings.button_label | escape -}}
+              </button>
+            </div>
+
+            {%- if form.errors -%}
+              <p id="FurniroFooterError-{{ section.id }}" class="furniro-footer__message furniro-footer__message--error">
+                {{- form.errors.translated_fields.email | capitalize }}
+                {{ form.errors.messages.email -}}
+              </p>
+            {%- elsif form.posted_successfully? -%}
+              <p id="FurniroFooterSuccess-{{ section.id }}" class="furniro-footer__message" role="status">
+                {{- 'blocks.email_signup.success' | t -}}
+              </p>
+            {%- endif -%}
+          {%- endform -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.copyright != blank -%}
+      <div class="furniro-footer__bottom">
+        <p class="furniro-footer__copyright">
+          {%- if section.settings.show_year -%}{{ 'now' | date: '%Y' }} {% endif -%}
+          {{- section.settings.copyright | escape -}}
+        </p>
+      </div>
+    {%- endif -%}
+  </div>
+</footer>
+
+{% stylesheet %}
+  .furniro-footer {
+    padding-block: var(--footer-padding-start) var(--footer-padding-end);
+    background: var(--footer-bg);
+    color: var(--footer-text);
+    font-family: var(--footer-font-family);
+    font-style: var(--footer-font-style);
+    font-weight: var(--footer-font-weight);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .furniro-footer--top-border {
+    border-block-start: 1px solid var(--footer-divider);
+  }
+
+  .furniro-footer__inner {
+    /* Store-wide side space and page width: assets/furniro-layout.css */
+    max-width: var(--furniro-page-width, 1440px);
+    margin-inline: auto;
+    padding-inline: var(--furniro-page-padding, 16px);
+  }
+
+  /* Mobile: brand, then the two menus side by side, then the newsletter */
+  .furniro-footer__columns {
+    --footer-head-gap: 12px;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 24px;
+  }
+
+  .furniro-footer__column--brand,
+  .furniro-footer__column--newsletter {
+    grid-column: 1 / -1;
+  }
+
+  .furniro-footer__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--footer-head-gap);
+    min-width: 0;
+  }
+
+  /* Brand and column headings share one line height, so what follows them lines up */
+  .furniro-footer__brand,
+  .furniro-footer__heading {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+  }
+
+  .furniro-footer__brand {
+    align-self: flex-start;
+    font-family: var(--footer-brand-font-family);
+    font-weight: var(--footer-brand-font-weight);
+    font-style: var(--footer-brand-font-style);
+    font-size: var(--footer-brand-size);
+    line-height: 1;
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .furniro-footer__logo {
+    display: block;
+    width: var(--footer-logo-width);
+    max-width: 100%;
+    height: auto;
+  }
+
+  .furniro-footer__address {
+    max-width: 285px;
+    color: var(--footer-muted);
+  }
+
+  .furniro-footer__address p {
+    margin: 0;
+  }
+
+  .furniro-footer__heading {
+    margin: 0;
+    /* The theme's h2 rules set their own font, so set the footer font here */
+    font-family: var(--footer-font-family);
+    font-style: var(--footer-font-style);
+    font-weight: var(--footer-font-weight-medium);
+    font-size: 16px;
+    line-height: 1.5;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--footer-muted);
+  }
+
+  .furniro-footer__menu {
+    display: grid;
+    /* Same scale as the theme: 70% below 990px */
+    gap: calc(var(--footer-link-gap) * 0.7);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .furniro-footer__link {
+    font-weight: var(--footer-font-weight-medium);
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color var(--animation-speed, 0.2s) var(--animation-easing, ease);
+  }
+
+  .furniro-footer__link:hover,
+  .furniro-footer__link[aria-current='page'] {
+    color: var(--footer-accent);
+  }
+
+  /* Newsletter: underlined input and an underlined text button */
+  .furniro-footer__form {
+    display: grid;
+    gap: 12px;
+  }
+
+  .furniro-footer__form-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 11px;
+  }
+
+  /* Two classes: the theme's input rule (base.css) would otherwise win and turn the line grey */
+  .furniro-footer .furniro-footer__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 260px;
+    margin: 0;
+    padding: 0 0 4px;
+    border: 0;
+    border-block-end: 1px solid currentColor;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    box-shadow: none;
+  }
+
+  .furniro-footer__input::placeholder {
+    color: var(--footer-muted);
+    opacity: 1;
+  }
+
+  .furniro-footer__submit {
+    flex: none;
+    margin: 0;
+    padding: 0 0 4px;
+    border: 0;
+    border-block-end: 1px solid currentColor;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--footer-font-weight-medium);
+    font-size: 14px;
+    line-height: 1.5;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color var(--animation-speed, 0.2s) var(--animation-easing, ease);
+  }
+
+  .furniro-footer__submit:hover {
+    color: var(--footer-accent);
+  }
+
+  .furniro-footer__message {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .furniro-footer__message--error {
+    color: #d93025;
+  }
+
+  /* Divider and copyright */
+  .furniro-footer__bottom {
+    margin-block-start: 32px;
+    padding-block-start: 20px;
+    border-block-start: 1px solid var(--footer-divider);
+  }
+
+  .furniro-footer__copyright {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  /* Keyboard focus stays visible */
+  .furniro-footer a:focus-visible,
+  .furniro-footer__submit:focus-visible {
+    outline: 2px solid var(--footer-accent);
+    outline-offset: 4px;
+  }
+
+  .furniro-footer .furniro-footer__input:focus-visible {
+    outline: none;
+    border-block-end-color: var(--footer-accent);
+  }
+
+  /* Tablet: brand on its own row, then menus and newsletter in 3 columns */
+  @media screen and (min-width: 750px) {
+    .furniro-footer__columns {
+      --footer-head-gap: 16px;
+
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 40px 32px;
+    }
+
+    .furniro-footer__column--newsletter {
+      grid-column: auto;
+    }
+  }
+
+  /* Desktop: 4 columns, same proportions as the design (1440px wide) */
+  @media screen and (min-width: 990px) {
+    .furniro-footer__columns {
+      --footer-head-gap: 24px;
+
+      grid-template-columns: minmax(0, 423fr) minmax(0, 212fr) minmax(0, 212fr) minmax(0, 393fr);
+      column-gap: 0;
+    }
+
+    .furniro-footer__column--brand {
+      grid-column: auto;
+      padding-inline-end: 32px;
+    }
+
+    .furniro-footer__column:not(:last-child) {
+      padding-inline-end: 24px;
+    }
+
+    .furniro-footer__menu {
+      gap: var(--footer-link-gap);
+    }
+
+    .furniro-footer__bottom {
+      margin-block-start: 40px;
+      padding-block-start: 24px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .furniro-footer__link,
+    .furniro-footer__submit {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Furniro footer",
+  "class": "furniro-footer-section",
+  "enabled_on": {
+    "groups": ["footer"]
+  },
+  "settings": [
+    { "type": "header", "content": "Brand" },
+    { "type": "image_picker", "id": "logo", "label": "Logo image", "info": "Replaces the brand text when set" },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Logo width",
+      "min": 40,
+      "max": 240,
+      "step": 5,
+      "unit": "px",
+      "default": 120,
+      "visible_if": "{{ section.settings.logo != blank }}"
+    },
+    {
+      "type": "text",
+      "id": "brand_text",
+      "label": "Brand text",
+      "info": "Empty uses the store name from Settings > General",
+      "default": "Funiro."
+    },
+    {
+      "type": "richtext",
+      "id": "address",
+      "label": "Address",
+      "default": "<p>400 University Drive Suite 200 Coral Gables,<br>FL 33134 USA</p>"
+    },
+
+    { "type": "header", "content": "Menus" },
+    {
+      "type": "text",
+      "id": "links_heading",
+      "label": "First menu heading",
+      "info": "Empty uses the menu's name",
+      "default": "Links"
+    },
+    {
+      "type": "link_list",
+      "id": "links_menu",
+      "label": "First menu",
+      "info": "Edit links in Online Store > Navigation",
+      "default": "main-menu"
+    },
+    {
+      "type": "text",
+      "id": "help_heading",
+      "label": "Second menu heading",
+      "info": "Empty uses the menu's name",
+      "default": "Help"
+    },
+    {
+      "type": "link_list",
+      "id": "help_menu",
+      "label": "Second menu",
+      "info": "For example Payment Options, Returns, Privacy Policies",
+      "default": "footer"
+    },
+
+    { "type": "header", "content": "Newsletter" },
+    { "type": "checkbox", "id": "show_newsletter", "label": "Show newsletter", "default": true },
+    {
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "Heading",
+      "default": "Newsletter",
+      "visible_if": "{{ section.settings.show_newsletter }}"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Email placeholder",
+      "default": "Enter Your Email Address",
+      "visible_if": "{{ section.settings.show_newsletter }}"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Subscribe",
+      "visible_if": "{{ section.settings.show_newsletter }}"
+    },
+    {
+      "type": "paragraph",
+      "content": "Subscribers appear in Customers, with email marketing accepted and the tag \"newsletter\"."
+    },
+
+    { "type": "header", "content": "Copyright" },
+    { "type": "checkbox", "id": "show_year", "label": "Start with the current year", "default": true },
+    {
+      "type": "text",
+      "id": "copyright",
+      "label": "Copyright text",
+      "info": "Empty hides the divider and copyright line",
+      "default": "Funiro. All rights reserved"
+    },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Text and links", "default": "#000000" },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Headings and address",
+      "default": "#9F9F9F"
+    },
+    { "type": "color", "id": "accent_color", "label": "Hover", "default": "#B88E2F" },
+    { "type": "color", "id": "divider_color", "label": "Lines", "default": "#D9D9D9" },
+    { "type": "checkbox", "id": "show_top_border", "label": "Line above the footer", "default": true },
+
+    { "type": "header", "content": "Typography" },
+    { "type": "font_picker", "id": "font", "label": "Font", "default": "poppins_n4" },
+    { "type": "font_picker", "id": "brand_font", "label": "Brand text font", "default": "poppins_n7" },
+    {
+      "type": "range",
+      "id": "brand_size",
+      "label": "Brand text size",
+      "min": 16,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+
+    { "type": "header", "content": "Spacing" },
+    {
+      "type": "range",
+      "id": "link_spacing",
+      "label": "Space between links",
+      "info": "Desktop size; smaller screens use 70% of it. The design uses 46px.",
+      "min": 8,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    }
+  ],
+  "presets": [
+    {
+      "name": "Furniro footer"
+    }
+  ]
+}
+{% endschema %}
