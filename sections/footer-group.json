@@ -13,7 +13,6 @@
   "sections": {
     "footer_m9NzUG": {
       "type": "footer",
-      "disabled": true,
       "blocks": {
         "menu_8qPGk6": {
           "type": "menu",
@@ -169,6 +168,7 @@
         "group_H6VpwJ",
         "email_signup_crihX7"
       ],
+      "disabled": true,
       "name": "t:names.footer",
       "settings": {
         "section_width": "page-width",
@@ -180,7 +180,6 @@
     },
     "footer_utilities_jLGE8U": {
       "type": "footer-utilities",
-      "disabled": true,
       "blocks": {
         "footer_copyright_jweRK8": {
           "type": "footer-copyright",
@@ -227,6 +226,7 @@
         "footer_policy_list_VCdnpa",
         "social_links_Ew63Kq"
       ],
+      "disabled": true,
       "name": "t:names.utilities",
       "settings": {
         "section_width": "page-width",
@@ -241,13 +241,14 @@
     "furniro_footer": {
       "type": "furniro-footer",
       "settings": {
-        "brand_text": "Funiro.",
+        "logo": "shopify://shop_images/logo.png",
         "logo_width": 120,
+        "brand_text": "Funiro.",
         "address": "<p>400 University Drive Suite 200 Coral Gables,<br/>FL 33134 USA</p>",
         "links_heading": "Links",
         "links_menu": "main-menu",
         "help_heading": "Help",
-        "help_menu": "footer",
+        "help_menu": "",
         "show_newsletter": true,
         "newsletter_heading": "Newsletter",
         "placeholder": "Enter Your Email Address",
