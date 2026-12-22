@@ -202,55 +202,64 @@
         "photo_1": {
           "type": "photo",
           "settings": {
-            "image": "shopify://shop_images/gallery-1-shelf.jpg"
+            "image": "shopify://shop_images/gallery-1-shelf.jpg",
+            "link": ""
           }
         },
         "photo_2": {
           "type": "photo",
           "settings": {
-            "image": "shopify://shop_images/gallery-2-desk.jpg"
+            "image": "shopify://shop_images/gallery-2-desk.jpg",
+            "link": ""
           }
         },
         "photo_3": {
           "type": "photo",
           "settings": {
-            "image": "shopify://shop_images/gallery-3-armchair.jpg"
+            "image": "shopify://shop_images/gallery-3-armchair.jpg",
+            "link": ""
           }
         },
         "photo_4": {
           "type": "photo",
           "settings": {
-            "image": "shopify://shop_images/gallery-4-stools.jpg"
+            "image": "shopify://shop_images/gallery-4-stools.jpg",
+            "link": ""
           }
         },
         "photo_5": {
           "type": "photo",
           "settings": {
-            "image": "shopify://shop_images/gallery-5-dining.jpg"
+            "image": "shopify://shop_images/gallery-5-dining.jpg",
+            "link": ""
           }
         },
         "photo_6": {
           "type": "photo",
           "settings": {
-            "image": "shopify://shop_images/gallery-6-bedroom.jpg"
+            "image": "shopify://shop_images/gallery-6-bedroom.jpg",
+            "link": ""
           }
         },
         "photo_7": {
           "type": "photo",
           "settings": {
-            "image": "shopify://shop_images/gallery-7-brick.jpg"
+            "image": "shopify://shop_images/gallery-7-brick.jpg",
+            "link": ""
           }
         },
         "photo_8": {
           "type": "photo",
           "settings": {
-            "image": "shopify://shop_images/gallery-8-frame.jpg"
+            "image": "shopify://shop_images/gallery-8-frame.jpg",
+            "link": ""
           }
         },
         "photo_9": {
           "type": "photo",
           "settings": {
-            "image": "shopify://shop_images/gallery-9-kitchen.jpg"
+            "image": "shopify://shop_images/gallery-5-dining.jpg",
+            "link": ""
           }
         }
       },
@@ -272,8 +281,8 @@
         "desktop_layout": "collage",
         "bleed": true,
         "edge_space": 4,
-        "mobile_layout": "columns",
-        "gap": 16,
+        "mobile_layout": "slider",
+        "gap": 10,
         "radius": 0,
         "background_color": "#ffffff",
         "subheading_color": "#616161",
