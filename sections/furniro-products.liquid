@@ -56,8 +56,9 @@
 
   assign sizes = '(min-width: 1200px) ' | append: desktop_size | append: ', (min-width: 990px) ' | append: small_desktop_size | append: ', (min-width: 750px) ' | append: tablet_size | append: ', ' | append: mobile_size
   if section.settings.container_width == 'centered'
-    assign wide_size = 1236 | divided_by: columns | append: 'px'
-    assign sizes = '(min-width: 1352px) ' | append: wide_size | append: ', ' | append: sizes
+    # Page content is at most 1440px - 2 x 58px = 1324px (assets/furniro-layout.css)
+    assign wide_size = 1324 | divided_by: columns | append: 'px'
+    assign sizes = '(min-width: 1440px) ' | append: wide_size | append: ', ' | append: sizes
   endif
 
   assign loading = 'lazy'
@@ -164,7 +165,8 @@
 
 {% stylesheet %}
   .furniro-products {
-    --products-page-padding: 16px;
+    /* Store-wide side space: assets/furniro-layout.css */
+    --products-page-padding: var(--furniro-page-padding, 16px);
 
     /* Same scale as the theme: 70% below 990px */
     padding-block: calc(var(--products-padding-start) * 0.7) calc(var(--products-padding-end) * 0.7);
@@ -271,7 +273,6 @@
 
   @media screen and (min-width: 750px) {
     .furniro-products {
-      --products-page-padding: 40px;
       --products-row-columns: var(--products-tablet-columns);
       --products-row-tracks: var(--products-tablet-tracks);
       --products-row-gap: min(var(--products-gap), 24px);
@@ -298,7 +299,6 @@
 
   @media screen and (min-width: 990px) {
     .furniro-products {
-      --products-page-padding: 58px;
       --products-row-columns: var(--products-small-desktop-columns);
       --products-row-tracks: var(--products-small-desktop-tracks);
 
@@ -306,7 +306,7 @@
     }
 
     .furniro-products--centered .furniro-products__inner {
-      max-width: calc(1236px + 2 * var(--products-page-padding));
+      max-width: var(--furniro-page-width, 1440px);
       margin-inline: auto;
     }
   }

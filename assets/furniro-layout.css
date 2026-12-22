@@ -1,0 +1,41 @@
+/*
+  One page grid for the whole store, taken from the Furniro header:
+  side space 16px (mobile), 40px (750px+), 58px (990px+), and a page that is
+  at most 1440px wide including that side space.
+
+  Furniro sections read these variables. The rules below also give the
+  theme's own pages (collection, product, cart, footer...) the same edges.
+*/
+:root {
+  --furniro-page-padding: 16px;
+  --furniro-page-width: 1440px;
+}
+
+@media screen and (min-width: 750px) {
+  :root {
+    --furniro-page-padding: 40px;
+  }
+}
+
+@media screen and (min-width: 990px) {
+  :root {
+    --furniro-page-padding: 58px;
+  }
+
+  /* Theme pages: 58px side space on desktop, like the header (theme default is 40px) */
+  .page-width-wide,
+  .page-width-normal,
+  .page-width-narrow,
+  .page-width-content {
+    --page-margin: max(
+      var(--furniro-page-padding),
+      var(--safe-area-inset-left, 0px),
+      var(--safe-area-inset-right, 0px)
+    );
+  }
+}
+
+/* "Narrow" page width (Theme settings > Layout): content ends where the header's does */
+.page-width-narrow {
+  --page-content-width: calc(var(--furniro-page-width) - 2 * 58px);
+}

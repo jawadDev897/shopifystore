@@ -212,7 +212,8 @@
 
 {% stylesheet %}
   .furniro-inspiration {
-    --insp-page-padding: 16px;
+    /* Store-wide side space and page width: assets/furniro-layout.css */
+    --insp-page-padding: var(--furniro-page-padding, 16px);
     --insp-gap: 16px;
 
     /* Card sizes follow the design: active 404 x 582, others 372 x 486 */
@@ -545,7 +546,6 @@
 
   @media screen and (min-width: 750px) {
     .furniro-inspiration {
-      --insp-page-padding: 40px;
       --insp-gap: 24px;
       --insp-active-w: 340px;
     }
@@ -553,8 +553,6 @@
 
   @media screen and (min-width: 990px) {
     .furniro-inspiration {
-      --insp-page-padding: 58px;
-
       margin-block-start: var(--insp-margin-start);
       padding-block: var(--insp-padding-start) var(--insp-padding-end);
     }
@@ -569,8 +567,11 @@
     }
 
     .furniro-inspiration--centered .furniro-inspiration__inner {
-      /* Same left edge as the other centered sections (1236px wide) */
-      padding-inline-start: max(var(--insp-page-padding), calc((100% - 1236px) / 2));
+      /* Same left edge as the header and the other centered sections */
+      padding-inline-start: max(
+        var(--insp-page-padding),
+        calc((100% - var(--furniro-page-width, 1440px)) / 2 + var(--insp-page-padding))
+      );
     }
 
     .furniro-inspiration--no-content .furniro-inspiration__inner {

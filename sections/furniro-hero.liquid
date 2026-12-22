@@ -283,9 +283,9 @@
       align-items: center;
       justify-content: flex-end;
       width: 100%;
-      max-width: 1440px;
+      max-width: var(--furniro-page-width, 1440px);
       margin-inline: auto;
-      padding: 40px;
+      padding: 40px var(--furniro-page-padding, 40px);
     }
 
     .furniro-hero--x-left .furniro-hero__inner {
@@ -331,7 +331,7 @@
   /* Desktop: the merchant's box width; design = 643px of 1440px */
   @media screen and (min-width: 990px) {
     .furniro-hero__inner {
-      padding: 64px 58px;
+      padding: 64px var(--furniro-page-padding, 58px);
     }
 
     /* Full size from 1440px up, scaled down on smaller screens */

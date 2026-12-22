@@ -41,8 +41,9 @@
   assign desktop_size = 100 | divided_by: columns | append: 'vw'
   assign sizes = '(min-width: 990px) ' | append: desktop_size | append: ', (min-width: 750px) ' | append: tablet_size | append: ', ' | append: mobile_size
   if section.settings.container_width == 'centered'
-    assign wide_size = 1236 | divided_by: columns | append: 'px'
-    assign sizes = '(min-width: 1352px) ' | append: wide_size | append: ', ' | append: sizes
+    # Page content is at most 1440px - 2 x 58px = 1324px (assets/furniro-layout.css)
+    assign wide_size = 1324 | divided_by: columns | append: 'px'
+    assign sizes = '(min-width: 1440px) ' | append: wide_size | append: ', ' | append: sizes
   endif
 
   assign loading = 'lazy'
@@ -140,7 +141,8 @@
 
 {% stylesheet %}
   .furniro-categories {
-    --categories-page-padding: 16px;
+    /* Store-wide side space: assets/furniro-layout.css */
+    --categories-page-padding: var(--furniro-page-padding, 16px);
 
     /* Same scale as the theme: 70% below 990px */
     padding-block: calc(var(--categories-padding-start) * 0.7) calc(var(--categories-padding-end) * 0.7);
@@ -296,10 +298,6 @@
   }
 
   @media screen and (min-width: 750px) {
-    .furniro-categories {
-      --categories-page-padding: 40px;
-    }
-
     .furniro-categories__header {
       margin-block-end: 40px;
     }
@@ -331,13 +329,11 @@
 
   @media screen and (min-width: 990px) {
     .furniro-categories {
-      --categories-page-padding: 58px;
-
       padding-block: var(--categories-padding-start) var(--categories-padding-end);
     }
 
     .furniro-categories--centered .furniro-categories__inner {
-      max-width: calc(1236px + 2 * var(--categories-page-padding));
+      max-width: var(--furniro-page-width, 1440px);
       margin-inline: auto;
     }
 
